@@ -1,5 +1,5 @@
-// The trip's group chat (SPEC 3.4): pinned banner, catch-up card, messages
-// with AI chips, "What FairVoyage picked up", and the composer with voice input.
+// The trip's group chat: pinned banner, catch-up card, messages
+// with AI chips, "What FairVoyage picked up", and the message composer.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, BotOff, MessageCircleQuestion, Sparkles } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -288,11 +288,6 @@ function ChatScreen() {
     [jumpTo],
   );
 
-  const typeInstead = useCallback(() => {
-    setSheet(null);
-    window.setTimeout(() => composerRef.current?.focus(), SHEET_EXIT_MS);
-  }, []);
-
   // ---------- render ----------
 
   const footerNotice = aiOffForEveryone ? (
@@ -345,7 +340,7 @@ function ChatScreen() {
               </button>
             ) : null}
             {footerNotice}
-            <Composer ref={composerRef} onSend={(text) => void send.mutate({ text, sentAt: Date.now() })} onVoiceUnsupported={() => setSheet({ type: 'voice' })} />
+            <Composer ref={composerRef} onSend={(text) => void send.mutate({ text, sentAt: Date.now() })} />
           </>
         }
       >
@@ -384,7 +379,6 @@ function ChatScreen() {
         onClose={() => setSheet(null)}
         onView={setSheet}
         onShowMessage={showMessage}
-        onTypeInstead={typeInstead}
       />
     </>
   );

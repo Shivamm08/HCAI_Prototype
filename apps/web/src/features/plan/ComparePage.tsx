@@ -1,7 +1,7 @@
-// Version diff (SPEC 3.7, design screen 12): Before / After, changed days with badges,
-// fairness deltas, what was dropped, and "Send vN for a vote" or "Edit again".
+// Version diff: Before / After, changed days with badges, qualitative trade-off changes,
+// what was dropped, and "Send vN for a vote" or "Edit again".
 import { useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { DiffChange, PlanDiff, PlanVersion } from '@fairvoyage/shared';
 import { api, apiPaths, useMutation, usePlanDiff } from '../../api/hooks';
@@ -12,7 +12,7 @@ import { useTripContext } from '../../shell/TripRoot';
 import { useDocumentTitle } from '../../shell/useDocumentTitle';
 import { usePersona } from '../../state/persona';
 import { ChangeRequestSheet } from './ChangeRequestSheet';
-import { PLAN_STATUS_LABELS, deltaChips } from './planModel';
+import { PLAN_STATUS_LABELS, tradeOffChips, tradeOffLines } from './planModel';
 import { DayBlock } from './planParts';
 import { PlanItemRow } from './PlanItemRow';
 import styles from './Plan.module.css';
@@ -112,7 +112,9 @@ interface DiffBodyProps {
 function DiffBody({ diff, before, after, side, onSide }: DiffBodyProps) {
   const { bundle, members } = useTripContext();
   const changed = diff.days.filter((day) => day.change !== 'Same');
-  const chips = deltaChips(diff.fairnessDelta.perMember, members);
+  const chips = tradeOffChips(before, after, members);
+  const memberNotes = tradeOffLines(before, after, members);
+  const notes = [...memberNotes, ...diff.notes];
   const panelId = 'diff-days';
 
   return (
@@ -164,27 +166,24 @@ function DiffBody({ diff, before, after, side, onSide }: DiffBodyProps) {
         )}
       </div>
 
-      <Card padding="md" className={styles.deltaCard} aria-labelledby="diff-fairness">
+      <Card padding="md" className={styles.deltaCard} aria-labelledby="diff-tradeoffs">
         <div className={styles.deltaHead}>
-          <h2 id="diff-fairness" className="fv-title-card">
-            Group fairness
+          <h2 id="diff-tradeoffs" className="fv-title-card">
+            Trade-offs &amp; changes
           </h2>
-          <p className={styles.deltaScore} aria-label={`From about ${before.fairness.group}% to about ${after.fairness.group}%`}>
-            <span className={styles.deltaBefore}>{before.fairness.group}%</span>
-            <ArrowRight aria-hidden />
-            <span>{after.fairness.group}%</span>
-          </p>
         </div>
-        <div className={styles.deltaChips}>
-          {chips.map((chip) => (
-            <Chip key={chip.label} size="md" variant={chip.tone}>
-              {chip.label}
-            </Chip>
-          ))}
-        </div>
-        {diff.notes.length > 0 ? (
+        {chips.length > 0 ? (
+          <div className={styles.deltaChips}>
+            {chips.map((chip) => (
+              <Chip key={chip.label} size="md" variant={chip.tone}>
+                {chip.label}
+              </Chip>
+            ))}
+          </div>
+        ) : null}
+        {notes.length > 0 ? (
           <ul className={styles.notes}>
-            {diff.notes.map((note) => (
+            {notes.map((note) => (
               <li key={note}>{note}</li>
             ))}
           </ul>

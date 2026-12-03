@@ -1,12 +1,14 @@
-// The agreed plan: day picker, items, booking tasks, calendar export and Reopen (SPEC 3.7, design screen 14).
+// The agreed plan: day picker, items, per-person trade-offs and Reopen.
 import { useState } from 'react';
-import { CalendarDays, CircleCheck, RotateCcw } from 'lucide-react';
+import { CircleCheck, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MEMBER_COLORS, dayOfMonth, formatDayHeading, weekdayShort, type Conflict, type Member, type PlanVersion } from '@fairvoyage/shared';
 import { api, apiPaths, useMutation } from '../../api/hooks';
 import { Button, Card, Chip, PageHeader, Sheet, cx, useToast } from '../../design/components';
 import { paths } from '../../paths';
-import { cityColors, isBookable, placeOfDay, routeOfDay, solvedConflictIds } from './planModel';
+import { usePersona } from '../../state/persona';
+import { FairnessPanel } from './FairnessPanel';
+import { cityColors, placeOfDay, routeOfDay, solvedConflictIds } from './planModel';
 import { PlanItemRow } from './PlanItemRow';
 import styles from './Plan.module.css';
 
@@ -20,15 +22,13 @@ interface FinalPlanProps {
 export function FinalPlan({ tripId, plan, members, conflicts }: FinalPlanProps) {
   const navigate = useNavigate();
   const toast = useToast();
+  const { personaId } = usePersona();
   const [selected, setSelected] = useState(0);
   const [reopenOpen, setReopenOpen] = useState(false);
   const colors = cityColors(plan);
   const index = Math.min(selected, plan.days.length - 1);
   const day = plan.days[index];
   const solved = solvedConflictIds(plan).length;
-  const bookable = plan.days.flatMap((entry) => entry.items).filter(isBookable);
-  const booked = bookable.filter((item) => item.booking?.status === 'booked').length;
-  const editable = plan.status === 'approved';
 
   const reopen = useMutation(() => api.restorePlan(tripId, plan.version), {
     refetch: [apiPaths.trip(tripId)],
@@ -46,7 +46,7 @@ export function FinalPlan({ tripId, plan, members, conflicts }: FinalPlanProps) 
         title="Your schedule"
         right={
           <Chip size="sm" variant="green" icon={<CircleCheck aria-hidden />}>
-            v{plan.version} · {plan.fairness.group}% fair
+            v{plan.version} · Agreed
           </Chip>
         }
         sub={`Confirmed by all ${members.length}${solved > 0 ? ` · ${solved} ${solved === 1 ? 'conflict' : 'conflicts'} solved` : ''}`}
@@ -87,18 +87,13 @@ export function FinalPlan({ tripId, plan, members, conflicts }: FinalPlanProps) 
           <p className={styles.dayCardTitle}>{day.title}</p>
           <ul className={styles.itemList}>
             {day.items.map((item) => (
-              <PlanItemRow key={item.id} item={item} members={members} conflicts={conflicts} booking={{ tripId, version: plan.version, editable }} />
+              <PlanItemRow key={item.id} item={item} members={members} conflicts={conflicts} />
             ))}
           </ul>
         </Card>
       ) : null}
 
-      {bookable.length > 0 ? (
-        <p className={styles.bookingSummary} aria-live="polite">
-          <CircleCheck aria-hidden />
-          {booked} of {bookable.length} bookings done. Stays and transport each have a booking task.
-        </p>
-      ) : null}
+      <FairnessPanel plan={plan} members={members} personaId={personaId} />
 
       <Card padding="md" className={styles.reopenCard}>
         <p className="fv-title-card">Plans can still change</p>
@@ -125,22 +120,8 @@ export function FinalPlan({ tripId, plan, members, conflicts }: FinalPlanProps) 
           </>
         }
       >
-        <p className="fv-body">Everyone will be asked to approve the new version. Bookings in v{plan.version} are copied over.</p>
+        <p className="fv-body">Everyone will be asked to approve the new version.</p>
       </Sheet>
     </>
-  );
-}
-
-/** "Export .ics": the agreed plan as a calendar file (SPEC 7.9). Shown in the final plan's footer. */
-export function ExportIcsButton({ tripId, plan }: { tripId: string; plan: PlanVersion }) {
-  const toast = useToast();
-  const exportIcs = useMutation(() => api.downloadIcs(tripId, plan.version), {
-    onSuccess: () => toast.success('Calendar file downloaded'),
-    onError: (error) => toast.error(error.message),
-  });
-  return (
-    <Button size="lg" block variant="secondary" icon={<CalendarDays aria-hidden />} loading={exportIcs.pending} onClick={() => void exportIcs.mutate()}>
-      Export .ics
-    </Button>
   );
 }

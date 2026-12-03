@@ -129,13 +129,7 @@ export const apiPost = <T>(path: string, body?: unknown, options?: RequestOption
 export const apiPatch = <T>(path: string, body: unknown, options?: RequestOptions) => apiRequest<T>('PATCH', path, body, options);
 export const apiDelete = <T>(path: string, options?: RequestOptions) => apiRequest<T>('DELETE', path, undefined, options);
 
-/** GET as plain text (the sample WhatsApp export). */
-export async function apiGetText(path: string, options?: RequestOptions): Promise<string> {
-  const response = await apiFetch('GET', path, undefined, options);
-  return response.text();
-}
-
-/** GET a file with the persona header and hand it to the browser as a download (ICS, data export). */
+/** GET a file with the persona header and hand it to the browser as a download (JSON data export). */
 export async function apiDownload(path: string, fallbackName: string, options?: RequestOptions): Promise<void> {
   const response = await apiFetch('GET', path, undefined, options);
   const blob = await response.blob();

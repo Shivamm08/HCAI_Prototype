@@ -1,15 +1,14 @@
-// See SPEC 3.7 and 10. Plan versions: draft, share, lock, change, respond, accept, restore, bookings, diff and calendar export.
+// Plan versions: draft, share, lock, change, respond, accept, restore and diff.
 import type { Request } from 'express';
 import { Router } from 'express';
 import { z } from 'zod';
 import { announceNextVersion, draftNextVersion } from '../domain/changeRequest';
-import { build as buildIcs } from '../domain/ics';
-import { acceptHardLimits, compare, createDraft, lockDay, respond, restore, sharePlan, updateBooking } from '../domain/plan';
+import { acceptHardLimits, compare, createDraft, lockDay, respond, restore, sharePlan } from '../domain/plan';
 import { badRequest, parseBody, route } from '../http';
 import { tripForPersona } from '../persona';
 import { broadcast } from '../realtime';
 import { store } from '../store';
-import { httpUrlSchema, isoDateSchema, versionSchema } from '../validation';
+import { isoDateSchema, versionSchema } from '../validation';
 import { planFor } from '../views';
 
 export const plansRouter = Router();
@@ -18,13 +17,6 @@ const lockSchema = z.object({ date: isoDateSchema, locked: z.boolean() });
 const changeSchema = z.object({ text: z.string().trim().min(1, 'Say what should change').max(1000) });
 const respondSchema = z.object({ response: z.enum(['approved', 'canLiveWith', 'changeRequested', 'pending']) });
 const acceptSchema = z.object({ accepted: z.boolean().default(true) });
-const bookingSchema = z
-  .object({
-    assigneeId: z.string().min(1).nullable().optional(),
-    status: z.enum(['todo', 'booked']).optional(),
-    confirmationUrl: z.union([httpUrlSchema, z.literal('')]).nullable().optional(),
-  })
-  .strict();
 
 function versionOf(req: Request, param = 'v'): number {
   const parsed = versionSchema.safeParse(req.params[param]);
@@ -121,32 +113,5 @@ plansRouter.post(
     broadcast(tripId, 'plans');
     res.status(201);
     return planFor(plan, state, persona);
-  }),
-);
-
-plansRouter.patch(
-  '/trips/:id/plans/:v/items/:itemId/booking',
-  route((req, res) => {
-    const { state, tripId, persona } = tripForPersona(req, res);
-    const body = parseBody(bookingSchema, req.body);
-    if (body.assigneeId && !state.trip.memberIds.includes(body.assigneeId)) {
-      throw badRequest('Only trip members can be assigned a booking.', 'not_member');
-    }
-    const plan = updateBooking(tripId, versionOf(req), String(req.params.itemId), body);
-    broadcast(tripId, 'plans');
-    return planFor(plan, state, persona);
-  }),
-);
-
-/** Calendar export of a plan version. */
-plansRouter.get(
-  '/trips/:id/plans/:v/ics',
-  route((req, res) => {
-    const { state, tripId } = tripForPersona(req, res);
-    const version = versionOf(req);
-    const plan = store.requirePlan(tripId, version);
-    res.type('text/calendar; charset=utf-8');
-    res.attachment(`${tripId}-plan-v${version}.ics`);
-    res.send(buildIcs(plan, state.trip, new Date(), (id) => store.memberName(id)));
   }),
 );

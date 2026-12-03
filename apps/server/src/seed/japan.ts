@@ -16,7 +16,7 @@ import {
   type SuggestionSeed,
 } from './helpers';
 
-// SPEC 6.2, Trip A: "Japan Trip", the main T1 + T2 story that matches the team's screens.
+// Demo Trip A: "Japan Trip", the main pre-trip organization and decision-making scenario.
 //
 // Alex's read marker sits at message 8, so on first open Alex's catch-up card shows
 // 5 newer messages (9-13), 3 new ideas (Shojin ryori, Shinkansen, Nishiki Market;

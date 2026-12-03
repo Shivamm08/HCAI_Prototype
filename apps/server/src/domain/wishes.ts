@@ -130,8 +130,8 @@ export function updateWish(tripId: ID, wishId: ID, actorId: MemberId, patch: Wis
   return store.updateWish(tripId, wishId, next);
 }
 
-/** Picked up from a message or an import (as opposed to typed by hand or remembered from the profile). */
-const capturedFromText = (wish: Wish): boolean => (wish.source.kind === 'chat' || wish.source.kind === 'import') && Boolean(wish.source.quote);
+/** Picked up from a chat message (as opposed to typed by hand or remembered from the profile). */
+const capturedFromText = (wish: Wish): boolean => wish.source.kind === 'chat' && Boolean(wish.source.quote);
 
 /** What `viewerId` may see: other people's private wishes become "Private limit" without value or quote. */
 export function maskWishFor(wish: Wish, viewerId: MemberId): Wish {

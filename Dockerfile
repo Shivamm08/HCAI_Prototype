@@ -28,7 +28,6 @@ RUN npm ci --omit=dev --workspace @fairvoyage/server --include-workspace-root=fa
 
 COPY --from=build /app/apps/server/dist apps/server/dist
 COPY --from=build /app/apps/web/dist apps/web/dist
-COPY samples ./samples
 
 # /data holds optional JSON snapshots (DATA_DIR). It must belong to the "node" user,
 # so that a named volume mounted here starts out writable.

@@ -90,8 +90,6 @@ export function wishSourceText(wish: Wish, ownerName: string, isMe: boolean): st
   switch (wish.source.kind) {
     case 'chat':
       return 'Captured from the chat';
-    case 'import':
-      return 'Captured from the imported chat';
     case 'profile':
       return `Remembered from ${owner} profile`;
     case 'manual':

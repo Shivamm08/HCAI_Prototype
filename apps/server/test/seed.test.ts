@@ -80,7 +80,6 @@ describe('seed data (SPEC section 6)', () => {
         expect(Object.keys(plan.approvals).sort()).toEqual([...trip.memberIds].sort());
         for (const id of Object.keys(plan.fairness.perMember)) expect(inTrip(id)).toBe(true);
         for (const item of plan.days.flatMap((day) => day.items)) {
-          if (item.booking?.assigneeId) expect(inTrip(item.booking.assigneeId)).toBe(true);
           for (const id of item.participants ?? []) expect(inTrip(id)).toBe(true);
         }
       }
@@ -158,11 +157,11 @@ describe('seed data (SPEC section 6)', () => {
     expect(forPersona('japan', 'sarah')).toMatchObject({ newMessages: 0, newConflicts: 0 });
   });
 
-  it('seeds Lisbon as an agreed plan v2 at about 88% fair', () => {
+  it('seeds Lisbon as an agreed plan v2 with qualitative per-member trade-offs', () => {
     const lisbon = seed.trips.lisbon!;
     const v2 = lisbon.plans.find((plan) => plan.version === 2)!;
     expect(v2.status).toBe('approved');
-    expect(v2.fairness.group).toBe(88);
+    expect(v2.fairness.perMember.mia!.gets).toEqual(['Vegetarian', 'Alfama viewpoint walk']);
     expect(v2.days).toHaveLength(3);
     expect(lisbon.trip.stage).toBe('agreed');
   });

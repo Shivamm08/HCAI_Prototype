@@ -322,14 +322,14 @@ describe('Sync now and batches', () => {
     expect(organizedCount('japan')).toBe(3);
   });
 
-  it('organizes an import batch with a single broadcast, or none when asked', async () => {
-    const a = store.addMessage('japan', { authorId: 'mia', text: 'Can we add a sushi lunch at Tsukiji?', kind: 'text', source: 'import' });
-    const b = store.addMessage('japan', { authorId: 'sarah', text: 'My budget is $260 a night.', kind: 'text', source: 'import' });
+  it('organizes a message batch with a single broadcast, or none when asked', async () => {
+    const a = store.addMessage('japan', { authorId: 'mia', text: 'Can we add a sushi lunch at Tsukiji?', kind: 'text', source: 'app' });
+    const b = store.addMessage('japan', { authorId: 'sarah', text: 'My budget is $260 a night.', kind: 'text', source: 'app' });
     const quiet = await organizeMessages('japan', [a.id, b.id], { broadcast: false });
     // Mia's message is a must-do wish and an idea; Sarah's is a budget wish.
     expect(quiet).toEqual({ wishes: 2, ideas: 1, conflicts: 0 });
     expect(organizedCount('japan')).toBe(0);
-    expect(store.listIdeas('japan').find((idea) => idea.source.messageId === a.id)!.source.kind).toBe('import');
+    expect(store.listIdeas('japan').find((idea) => idea.source.messageId === a.id)!.source.kind).toBe('chat');
 
     const result = await syncAll('japan');
     expect(result).toMatchObject({ newIdeas: 0, newWishes: 0, newConflicts: 0 });

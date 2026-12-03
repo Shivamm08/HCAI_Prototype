@@ -1,12 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { normalizeText, type Message } from '@fairvoyage/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { activePlanContextOf, tripContextOf } from '../src/ai';
 import { detectChangeRequest, extract } from '../src/ai/demo';
 import { guardExtraction } from '../src/ai/guard';
 import type { ActivePlanContext, ExtractInput, ExtractResult, IdeaCandidate, TripContext } from '../src/ai/types';
-import { parse } from '../src/domain/whatsapp';
 import { store } from '../src/store';
 import { useDemoConfig } from './helpers';
 
@@ -214,36 +211,5 @@ describe('change requests', () => {
   it('quotes only the sentence that asks for the change', () => {
     const result = detectChangeRequest('Looks great overall! Friday feels like too much for me though.', plan);
     expect(result).toEqual({ quote: 'Friday feels like too much for me though.', intent: 'ease', dayHint: 'Friday' });
-  });
-});
-
-describe('the sample WhatsApp export', () => {
-  it('yields ideas, wishes, an unreadable screenshot, a stay link and a missing price', () => {
-    const path = fileURLToPath(new URL('../../../samples/whatsapp-sample-export.txt', import.meta.url));
-    const parsed = parse(readFileSync(path, 'utf8'));
-    const trip: TripContext = {
-      id: 'iceland',
-      name: 'Iceland Road Trip',
-      destinations: ['Reykjavik'],
-      destinationUndecided: false,
-      dateWindow: { from: '2027-08-09', to: '2027-08-15' },
-      currency: 'EUR',
-      members: parsed.authors.map((name, index) => ({ id: `m${index}`, name })),
-    };
-    const wishes = [];
-    const ideas: IdeaCandidate[] = [];
-    for (const [index, message] of parsed.messages.entries()) {
-      const authorId = `m${Math.max(0, parsed.authors.indexOf(message.author))}`;
-      const attachments = message.attachments.map((file, n) => ({ id: `a${index}-${n}`, kind: 'image' as const, name: file.name, readable: file.readable }));
-      const input = { id: `w${index}`, authorId, at: message.at, text: message.text, attachments };
-      const result = guardExtraction(extract({ message: input, trip }), input);
-      wishes.push(...result.wishes);
-      ideas.push(...result.ideas);
-    }
-    expect(ideas.length).toBeGreaterThanOrEqual(4);
-    expect(wishes.length).toBeGreaterThanOrEqual(3);
-    expect(ideas.filter((idea) => !idea.readable)).toHaveLength(1);
-    expect(ideas.some((idea) => idea.category === 'stay' && idea.links.some((link) => link.url.includes('booking.com')))).toBe(true);
-    expect(ideas.some((idea) => idea.readable && !idea.price?.value)).toBe(true);
   });
 });

@@ -36,7 +36,7 @@ describe('GET and PATCH /api/profile', () => {
       typicalBudget: { amount: 150, currency: 'USD', per: 'night' },
       learnedFromTrips: 4,
       useInEveryTrip: true,
-      permissions: { chat: true, calendar: true, bookingMaps: true, aiProcessing: true },
+      permissions: { chat: true, aiProcessing: true },
     });
     expect((await getProfile('jonas')).typicalBudget).toEqual({ amount: 400, currency: 'EUR', per: 'trip' });
     expect((await getProfile('mia')).diet).toBe('vegetarian');
@@ -75,10 +75,10 @@ describe('GET and PATCH /api/profile', () => {
   });
 
   it('merges permissions and keeps the other switches as they were', async () => {
-    const saved = await patch('mia', { permissions: { calendar: false } });
-    expect(saved.body.permissions).toEqual({ chat: true, calendar: false, bookingMaps: true, aiProcessing: true });
+    const saved = await patch('mia', { permissions: { chat: false } });
+    expect(saved.body.permissions).toEqual({ chat: false, aiProcessing: true });
     const again = await patch('mia', { permissions: { aiProcessing: false } });
-    expect(again.body.permissions).toEqual({ chat: true, calendar: false, bookingMaps: true, aiProcessing: false });
+    expect(again.body.permissions).toEqual({ chat: false, aiProcessing: false });
     expect((await getProfile('sarah')).permissions.aiProcessing).toBe(true);
   });
 

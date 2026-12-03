@@ -49,12 +49,11 @@ export function SourceQuote({ source, message, authorName, onShowMessage }: Sour
 
   const text = sourceTextFor(message, source.quote);
   if (!text && !source.quote) return null;
-  const from = source.kind === 'import' ? 'WhatsApp import' : 'message';
   return (
     <figure className={styles.source}>
       <figcaption className={styles.sourceCaption}>
         <MessageSquareText aria-hidden />
-        {authorName}'s {from}
+        {authorName}'s message
         {message ? ` · ${dayLabel(message.at)}` : ''}
       </figcaption>
       <blockquote className={styles.quote}>{text ? <HighlightedText text={text} quote={source.quote} /> : `“${source.quote}”`}</blockquote>

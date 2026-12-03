@@ -206,9 +206,7 @@ function SourceSection({ idea, onJump }: { idea: Idea; onJump: () => void }) {
   const kindNote =
     idea.source.kind === 'wish'
       ? `From ${authorName === 'You' ? 'your' : `${authorName ?? 'a member'}'s`} wish`
-      : idea.source.kind === 'import'
-        ? 'From the imported WhatsApp chat'
-        : undefined;
+      : undefined;
 
   return (
     <section className={styles.section} aria-labelledby={id}>

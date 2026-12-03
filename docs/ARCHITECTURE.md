@@ -24,7 +24,7 @@ flowchart LR
     Persona["Persona middleware<br/>x-member-id header"]
     Views["Per-persona presenters<br/>views.ts"]
     Organizer["Organizer pipeline<br/>domain/organizer.ts"]
-    Domain["Domain logic<br/>conflicts, polls, plan, fairness,<br/>change requests, digest, WhatsApp, ics"]
+    Domain["Domain logic<br/>conflicts, polls, plan, fairness,<br/>change requests, digest"]
     AI["AI layer<br/>getAI and guard"]
     Store["In-memory store<br/>store.ts"]
     RT["Realtime<br/>realtime.ts"]
@@ -73,8 +73,7 @@ In development, Vite serves the web app on port 5173 and forwards `/api` and `/w
 | Routes (one file per area) | `apps/server/src/routes/` |
 | Organizer pipeline, activity log, catch-up digest | `apps/server/src/domain/{organizer,activity,digest}.ts` |
 | Wishes, ideas, conflicts, polls | `apps/server/src/domain/{wishes,ideas,conflicts,polls}.ts` |
-| Plan drafting, fairness, change requests, calendar export | `apps/server/src/domain/{plan,fairness,changeRequest,ics}.ts` |
-| WhatsApp export parser and import | `apps/server/src/domain/whatsapp.ts` |
+| Plan drafting, trade-off summary, change requests | `apps/server/src/domain/{plan,fairness,changeRequest}.ts` |
 | AI interface, provider selection, fallback, guard | `apps/server/src/ai/{types,index,guard}.ts` |
 | Demo AI rules (extraction, categories, gazetteer, suggestions, tie-breaks) | `apps/server/src/ai/demo/` |
 | Live providers, prompts, output schemas, retry | `apps/server/src/ai/live/` |
@@ -92,8 +91,7 @@ In development, Vite serves the web app on port 5173 and forwards `/api` and `/w
 The organizer turns chat messages into wishes, ideas, chips under the messages, change requests and conflicts. It runs:
 
 - for every new message (`POST /api/trips/:id/messages`, and the demo actions that post as other members);
-- for every message of a trip on **Sync now** (`POST /api/trips/:id/sync`), which is idempotent;
-- once over all messages after a WhatsApp import, with a single broadcast at the end.
+- for every message of a trip on **Sync now** (`POST /api/trips/:id/sync`), which is idempotent.
 
 ```mermaid
 sequenceDiagram
@@ -140,9 +138,8 @@ Work for one trip runs in a promise queue, one task at a time, so two messages s
 ### Other flows that use the same pieces
 
 - **Add idea** (Ideas → **Add idea**) runs a pasted link or a name through the same extraction and guard. With AI off, it creates a plain idea in "Other" for the person to categorize.
-- **WhatsApp import** (`POST /api/trips/import/parse`, then `POST /api/trips/import`): `whatsapp.parse()` recognizes iPhone, Android, copied and plain layouts, multi-line messages, WhatsApp's system lines (left out) and omitted media (an attachment nobody can read). The import creates the trip and members, stores the messages with `source: 'import'`, and organizes them in one batch.
 - **Blind polls** (`domain/polls.ts`): votes are stored on the server only. When everyone has voted the poll is revealed; a tie calls `getAI().breakTie()` for three compromises and opens a second, open round in which a strict majority of picks decides. The decision updates the trip's destinations and re-checks conflicts.
-- **Plans** (`domain/plan.ts`, `fairness.ts`, `changeRequest.ts`): drafting, fairness scoring and change requests are deterministic and do not call the AI provider. The draft follows the accepted compromises and the decided poll option; places must-dos first, then shortlisted and well-liked ideas, clustered by area and within the strictest pace limit; turns a must-do in a town the group does not sleep in into a day trip; lets members with a hard date limit join or leave on their days; and keeps locked days. Quiet days are filled from the gazetteer (marked "Suggested by FairVoyage", prices always estimated), picked for whoever gets least from the plan so far; unknown cities get price-free Maps searches. Fairness weighs each confirmed wish (met 1, partly ½, unmet 0; hard 2, soft 1) and reports the group mean, the lowest member and any broken hard limit, which blocks approval until that person accepts it.
+- **Plans** (`domain/plan.ts`, `fairness.ts`, `changeRequest.ts`): drafting, qualitative trade-off summaries and change requests are deterministic and do not call the AI provider. The draft follows the accepted compromises and the decided poll option; places must-dos first, then shortlisted and well-liked ideas, clustered by area and within the strictest pace limit; turns a must-do in a town the group does not sleep in into a day trip; lets members with a hard date limit join or leave on their days; and keeps locked days. Quiet days are filled from the gazetteer (marked "Suggested by FairVoyage", prices always estimated), picked for whoever has the fewest wishes met in the plan so far; unknown cities get price-free Maps searches. `fairness.ts` checks each confirmed wish against the plan (`met`, `partly`, or `unmet`) to assemble each member's qualitative **Gets** and **Gives up** lists and flag any broken hard limit, which blocks approval until that person accepts it.
 
 ## AI layer
 
@@ -185,7 +182,7 @@ The prompts (`ai/live/prompts.ts`) put chat text inside `<message>`, `<link_prev
 
 ## Real-time sync
 
-- The WebSocket at `/ws` carries no trip data. The server sends `{type: 'trip', tripId, reason}` when something in a trip changed, `{type: 'trips'}` when a trip was created or imported, `{type: 'reset'}` after **Reset demo**, and `{type: 'hello'}` on connect.
+- The WebSocket at `/ws` carries no trip data. The server sends `{type: 'trip', tripId, reason}` when something in a trip changed, `{type: 'trips'}` when a trip was created, `{type: 'reset'}` after **Reset demo**, and `{type: 'hello'}` on connect.
 - The web app keeps one socket per tab. An event marks the matching cached API paths stale, and the paths a screen is using are refetched at once, with the tab's own persona. Because every client fetches its own view, private wishes and blind votes never travel over the socket.
 - The server pings every 25 s and drops sockets that do not answer. The client reconnects with exponential backoff (0.5 s doubling to 10 s, with jitter) and refetches after a reconnect, because it may have missed events.
 - Each tab keeps its own persona in `sessionStorage`; a new tab starts with the persona chosen last (`localStorage`), and `?as=<id>` picks one for the tab. Switching persona clears the persona-specific cache.
@@ -204,7 +201,7 @@ FairVoyage is a course prototype for demos, not a production service. Within tha
 
 **Who can see what**
 
-- Private wishes are filtered on the server, in `views.ts`, for every persona except the owner: the wish becomes "Private limit" without a value, and the same masking applies to chips under messages, conflict facts ("Private"), amounts inside suggestion and tie-breaker texts, and the gets / gives-up lists of a plan's fairness. The domain logic still uses the true value, so options are checked against the limit without revealing it. Making a wish private does not hide the chat message it was picked up from.
+- Private wishes are filtered on the server, in `views.ts`, for every persona except the owner: the wish becomes "Private limit" without a value, and the same masking applies to chips under messages, conflict facts ("Private"), amounts inside suggestion and tie-breaker texts, and the gets / gives-up lists of a plan's trade-off summary. The domain logic still uses the true value, so options are checked against the limit without revealing it. Making a wish private does not hide the chat message it was picked up from.
 - Blind votes stay in the server-only `votes` field. Until a poll is revealed the API returns only who has voted and the viewer's own vote.
 - Only a wish's owner can confirm, edit, dismiss or change its visibility (403 otherwise).
 - Messages FairVoyage posts after a decision (for example "Alex picked “Split the stay” for Budget vs. Ryokan. Trade-off: …") have private amounts removed, because everyone reads the chat.
@@ -213,9 +210,7 @@ FairVoyage is a course prototype for demos, not a production service. Within tha
 
 - The welcome screens say that FairVoyage reads trip chats and shared links and point to Profile → Data permissions.
 - In Data permissions each person can switch off "Group chat" or "AI processing"; FairVoyage then does not read their messages, in any AI mode, and marks them "AI is off" in the chat. With AI processing off, "Suggest another" on a conflict is disabled for that person and the API refuses it (409 `ai_off`).
-- People added by a WhatsApp import start with the default permissions (AI processing on), and the import does not ask whether the people in the chat agreed. A real deployment would need both; see [the design rationale, section (e3)](DESIGN_RATIONALE.md#e3-reflection-impact-beyond-the-immediate-users).
 - **Download my data** (`GET /api/profile/export`) returns the person's profile, wishes, messages, votes and plan responses as JSON. **Delete my data from this trip** (`DELETE /api/profile/trip-data/:tripId`) removes their wishes from that trip and re-checks conflicts; their chat messages stay in the group's chat.
-- Voice input uses the browser's Web Speech API. The recognized text goes into the message field for the person to edit; nothing is sent automatically and no audio is stored by FairVoyage. The browser's speech service may process the audio on the vendor's servers.
 
 **What leaves the server**
 
@@ -224,7 +219,7 @@ FairVoyage is a course prototype for demos, not a production service. Within tha
 
 **Untrusted input**
 
-- Request bodies are validated with zod; errors are JSON (`{error, code}`) with 400, 403, 404 or 409. JSON bodies are limited to 1 MB, imports to 2 MB and 20 people per import, and WebSocket frames from clients to 1 KB (clients only listen).
+- Request bodies are validated with zod; errors are JSON (`{error, code}`) with 400, 403, 404 or 409. JSON bodies are limited to 1 MB, and WebSocket frames from clients to 1 KB (clients only listen).
 - Chat text is rendered as text by React, never as HTML; `http` and `https` URLs in it become links. External links open in a new tab with `rel="noopener noreferrer"`.
 - Chat text in prompts is treated as data (see above), and the guard drops any extraction that does not quote the message, which limits what a prompt injection can add.
 
@@ -243,17 +238,17 @@ The endpoints follow `docs/SPEC.md` (section 10). All take and return JSON under
 |---|---|
 | Health, members, AI info | `GET /health`, `GET /members`, `GET /ai/info` |
 | Profile | `GET`/`PATCH /profile`, `GET /profile/export`, `DELETE /profile/trip-data/:tripId` |
-| Trips and import | `GET`/`POST /trips`, `GET /trips/:id`, `POST /trips/:id/read`, `POST /trips/import/parse`, `POST /trips/import`, `GET /samples/whatsapp` |
+| Trips | `GET`/`POST /trips`, `GET /trips/:id`, `POST /trips/:id/read` |
 | Chat and sync | `POST /trips/:id/messages`, `POST /trips/:id/sync` |
 | Wishes | `POST /trips/:id/wishes`, `PATCH /trips/:id/wishes/:wid` |
 | Ideas | `POST /trips/:id/ideas`, `PATCH`/`DELETE /trips/:id/ideas/:iid`, `POST /trips/:id/ideas/:iid/vote`, `POST /trips/:id/ideas/:iid/undo` |
 | Conflicts | `POST /trips/:id/conflicts/:cid/{more,resolve,flag,unflag,undo}` |
 | Polls | `POST /trips/:id/polls`, `POST /trips/:id/polls/:pid/vote`, `POST /trips/:id/polls/:pid/pick` |
-| Plans | `POST /trips/:id/plans`, `POST /trips/:id/plans/:v/{share,lock,change,respond,accept,restore}`, `PATCH /trips/:id/plans/:v/items/:itemId/booking`, `GET /trips/:id/plans/compare/:from/:to`, `GET /trips/:id/plans/:v/ics` |
+| Plans | `POST /trips/:id/plans`, `POST /trips/:id/plans/:v/{share,lock,change,respond,accept,restore}`, `GET /trips/:id/plans/compare/:from/:to` |
 | Demo only | `POST /admin/reset`, `GET /demo/:tripId/actions`, `POST /demo/:tripId/:action` |
 
 ## Testing
 
-- **Unit and API tests** (Vitest, `apps/server/test/`): the guard, the demo extraction and categorization rules on every seeded message, the WhatsApp parser, conflict detection, polls and the tie-breaker, fairness, plan drafting, change requests, the calendar export, the organizer, the digest, wishes and ideas, the live providers with stubbed clients, and API tests against a server started on a free port (including that no private value or blind vote leaks to another persona, the security headers and the refusal of cross-site writes).
-- **Browser walk-through** (`scripts/e2e_smoke.py`, Python Playwright): the twelve acceptance steps of the specification at 390×844 and through the desktop toolbar, failing on any console error.
+- **Unit and API tests** (Vitest, `apps/server/test/`): the guard, the demo extraction and categorization rules on every seeded message, conflict detection, polls and the tie-breaker, qualitative trade-off checks, plan drafting, change requests, the organizer, the digest, wishes and ideas, the live providers with stubbed clients, and API tests against a server started on a free port (including that no private value or blind vote leaks to another persona, the security headers and the refusal of cross-site writes).
+- **Browser walk-through** (`scripts/e2e_smoke.py`, Python Playwright): the core acceptance steps of the specification at 390×844 and through the desktop toolbar, failing on any console error.
 - **CI** (`.github/workflows/ci.yml`): `npm ci`, typecheck, tests, build and `docker build` on every push and pull request.

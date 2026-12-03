@@ -1,4 +1,4 @@
-// Pure helpers for the plan screens (SPEC 3.7): labels, counts, city colours and wish results.
+// Pure helpers for the plan screens: labels, counts, city colours and qualitative trade-off diffs.
 import {
   APPROVAL_LABELS,
   PRIVATE_WISH_LABEL,
@@ -12,7 +12,6 @@ import {
   type PlanItem,
   type PlanVersion,
   type TripBundle,
-  type Wish,
 } from '@fairvoyage/shared';
 
 export const PLAN_STATUS_LABELS: Record<PlanVersion['status'], string> = {
@@ -34,10 +33,7 @@ export function approvalCount(plan: PlanVersion, memberIds: readonly MemberId[])
 /** Sights and activities count towards a "max plans per day" limit. */
 export const isPlanKind = (item: PlanItem): boolean => item.kind === 'sight' || item.kind === 'activity';
 
-/** Stays and transport carry a booking task (SPEC 3.7, final plan). */
-export const isBookable = (item: PlanItem): boolean => item.kind === 'stay' || item.kind === 'transit';
-
-/** "6 days, 2 cities" (design screen 10). */
+/** "6 days, 2 cities". */
 export function daysAndCities(plan: Pick<PlanVersion, 'days'>): string {
   const cities = new Set(plan.days.map((day) => day.city));
   const days = plan.days.length;
@@ -76,44 +72,6 @@ export function participantsLine(item: PlanItem, members: readonly Member[]): st
   return names.length > 0 ? listNames(names) : undefined;
 }
 
-/** Plan item ids are unique within a version. */
-export function findItem(plan: PlanVersion, itemId: string): { day: PlanDay; item: PlanItem } | undefined {
-  for (const day of plan.days) {
-    const item = day.items.find((candidate) => candidate.id === itemId);
-    if (item) return { day, item };
-  }
-  return undefined;
-}
-
-export type WishResult = 'met' | 'partly' | 'unmet';
-
-export interface WishLine {
-  wishId: string;
-  label: string;
-  result: WishResult;
-  reason?: string;
-  hard: boolean;
-  isPrivate: boolean;
-}
-
-/** Each member's counted wishes with their result and reason (the "How is this calculated?" sheet). */
-export function wishLines(plan: PlanVersion, memberId: MemberId, wishes: readonly Wish[]): WishLine[] {
-  const fairness = plan.fairness.perMember[memberId];
-  if (!fairness) return [];
-  return fairness.wishResults.map(({ wishId, result }) => {
-    const wish = wishes.find((candidate) => candidate.id === wishId);
-    const isPrivate = !wish || wish.label === PRIVATE_WISH_LABEL;
-    const label = wish?.label ?? PRIVATE_WISH_LABEL;
-    const reason = result === 'met' ? undefined : fairness.givesUp.find((entry) => entry.label === label)?.reason;
-    return { wishId, label, result, ...(reason ? { reason } : {}), hard: wish?.strength === 'hard', isPrivate };
-  });
-}
-
-/** Items FairVoyage picked for this member's profile interests. */
-export function picksFor(plan: Pick<PlanVersion, 'days'>, memberId: MemberId): PlanItem[] {
-  return plan.days.flatMap((day) => day.items).filter((item) => item.pickedFor?.memberId === memberId);
-}
-
 /** The broken hard limits of a version, with the wish label each refers to (private ones stay private). */
 export function brokenLimits(plan: PlanVersion, bundle: Pick<TripBundle, 'wishes'>): { memberId: MemberId; wishId: string; label: string; acceptedAt?: string }[] {
   return plan.fairness.breaksHardLimit.map((entry) => ({
@@ -122,27 +80,59 @@ export function brokenLimits(plan: PlanVersion, bundle: Pick<TripBundle, 'wishes
   }));
 }
 
-/** "Ken +10 · Sarah −5 · Alex, Mia same" as chips (design screen 12). */
-export function deltaChips(perMember: Record<MemberId, number>, members: readonly Member[]): { label: string; tone: 'green' | 'amber' | 'neutral' }[] {
-  const nameOf = (id: MemberId) => members.find((member) => member.id === id)?.name ?? id;
-  const ordered = members.map((member) => member.id).filter((id) => id in perMember);
-  const ups = ordered.filter((id) => perMember[id]! > 0).map((id) => ({ label: `${nameOf(id)} +${perMember[id]}`, tone: 'green' as const }));
-  const downs = ordered.filter((id) => perMember[id]! < 0).map((id) => ({ label: `${nameOf(id)} −${Math.abs(perMember[id]!)}`, tone: 'amber' as const }));
-  const same = ordered.filter((id) => perMember[id] === 0).map(nameOf);
-  return [...ups, ...downs, ...(same.length > 0 ? [{ label: `${same.join(', ')} same`, tone: 'neutral' as const }] : [])];
+/** Qualitative per-person trade-off chips between two plan versions (no numeric scores). */
+export function tradeOffChips(
+  before: PlanVersion,
+  after: PlanVersion,
+  members: readonly Member[],
+): { label: string; tone: 'green' | 'amber' | 'neutral' }[] {
+  const ups: { label: string; tone: 'green' }[] = [];
+  const downs: { label: string; tone: 'amber' }[] = [];
+  const same: string[] = [];
+
+  for (const member of members) {
+    const prev = before.fairness.perMember[member.id];
+    const next = after.fairness.perMember[member.id];
+    if (!prev || !next) continue;
+    const gained = next.gets.filter((item) => !prev.gets.includes(item));
+    const lost = prev.gets.filter((item) => !next.gets.includes(item));
+    const fewerGivesUp = next.givesUp.length < prev.givesUp.length;
+    const moreGivesUp = next.givesUp.length > prev.givesUp.length;
+
+    if ((fewerGivesUp || gained.length > 0) && !moreGivesUp && lost.length === 0) {
+      ups.push({ label: `Better fit for ${member.name}`, tone: 'green' });
+    } else if (moreGivesUp || lost.length > 0) {
+      downs.push({ label: `Trade-off for ${member.name}`, tone: 'amber' });
+    } else {
+      same.push(member.name);
+    }
+  }
+
+  return [...ups, ...downs, ...(same.length > 0 ? [{ label: `${same.join(', ')} unchanged`, tone: 'neutral' as const }] : [])];
+}
+
+/** Plain-language summary lines of whose wishes changed between two plan versions. */
+export function tradeOffLines(before: PlanVersion, after: PlanVersion, members: readonly Member[]): string[] {
+  const lines: string[] = [];
+  for (const member of members) {
+    const prev = before.fairness.perMember[member.id];
+    const next = after.fairness.perMember[member.id];
+    if (!prev || !next) continue;
+    const newlyMet = next.gets.filter((item) => !prev.gets.includes(item));
+    if (newlyMet.length > 0) {
+      lines.push(`${member.name} now gets: ${newlyMet.join(', ')}.`);
+    }
+    const newlyGivenUp = next.givesUp.filter((entry) => !prev.givesUp.some((old) => old.label === entry.label));
+    for (const entry of newlyGivenUp) {
+      lines.push(`${member.name} gives up ${entry.label}${entry.reason ? ` (${entry.reason})` : ''}.`);
+    }
+  }
+  return lines;
 }
 
 /** Conflicts that a version's items say they solve. */
 export function solvedConflictIds(plan: Pick<PlanVersion, 'days'>): string[] {
   return [...new Set(plan.days.flatMap((day) => day.items.flatMap((item) => item.solvedBy ?? [])))];
-}
-
-/** The booking task's title: "Book Mid-range ryokan" or "Book Shinkansen to Kyoto". */
-export function bookingTitle(item: PlanItem): string {
-  const arrival = /^Arrive in (.+)$/.exec(item.title);
-  if (arrival) return `Book the trip to ${arrival[1]}`;
-  if (/^Fly home\b/.test(item.title)) return 'Book the trip home';
-  return `Book ${item.title.replace(/,\s*[^,]+$/, '')}`;
 }
 
 const FALLBACK_EXAMPLES = ['Friday feels rushed for me', 'Can we skip the museum?'];

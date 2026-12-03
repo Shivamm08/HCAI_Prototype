@@ -135,7 +135,7 @@ export interface SelectFieldProps extends FieldFrameProps, Omit<SelectHTMLAttrib
   inputClassName?: string;
 }
 
-/** Labelled native select (member mapping, "Who books?"). */
+/** Labelled native select. */
 export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
   { label, hideLabel, hint, error, className, options, inputClassName, id, children, 'aria-describedby': describedBy, ...rest },
   ref,

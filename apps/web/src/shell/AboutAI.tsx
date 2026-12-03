@@ -27,7 +27,7 @@ const DOES = [
   'Sorts shared links, reels and screenshots into idea cards, and says why each card is in its category.',
   'Spots conflicts between wishes and suggests at most 3 compromises, each with its trade-off.',
   'Breaks ties in a vote with middle-ground options.',
-  'Drafts a day-by-day plan and shows how fair it is for each person.',
+  'Drafts a day-by-day plan and shows what each person gets and gives up.',
 ];
 
 const DOES_NOT = [

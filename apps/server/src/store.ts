@@ -29,11 +29,11 @@ import { buildSeed } from './seed';
 // Every mutator marks the store dirty; with DATA_DIR set, a debounced JSON
 // snapshot is written.
 
-export const STORE_SCHEMA_VERSION = 1;
+export const STORE_SCHEMA_VERSION = 2;
 const SNAPSHOT_FILE = 'fairvoyage-store.json';
 const SAVE_DELAY_MS = 300;
-/** Trip ids that would clash with fixed API paths (/trips/import, /trips/new). */
-const RESERVED_TRIP_IDS = new Set(['import', 'new']);
+/** Trip ids that would clash with fixed API paths (/trips/new). */
+const RESERVED_TRIP_IDS = new Set(['new']);
 
 /** Server-only poll record: blind votes never leave the server before the reveal. */
 export interface StoredPoll extends Poll {
@@ -101,7 +101,7 @@ export function defaultProfile(memberId: MemberId): Profile {
     diet: 'none',
     learnedFromTrips: 0,
     useInEveryTrip: true,
-    permissions: { chat: true, calendar: true, bookingMaps: true, aiProcessing: true },
+    permissions: { chat: true, aiProcessing: true },
   };
 }
 

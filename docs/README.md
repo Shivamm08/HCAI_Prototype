@@ -6,14 +6,14 @@
 | [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) | A five-minute live demo with exact clicks, which persona to view as, and one sentence of explanation per step |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the parts fit together: components, the organizer pipeline, the AI layer and its guard, real-time sync, persistence, security and privacy |
 | [`SPEC.md`](SPEC.md) | The detailed specification the prototype was built from: principles, screens and behaviour, visual design, demo data, domain logic, AI layer, data model, API and acceptance checks |
-| [`screenshots/`](screenshots/) | 38 screens at 390×844, numbered in the order of the demo |
+| [`screenshots/`](screenshots/) | Screens at 390×844, numbered in the order of the demo |
 | [`reference/`](reference/) | Background material. See the list below |
 
 `DESIGN_RATIONALE.md` contains:
 
-- a traceability matrix from every participant problem (P1–P5) and every breakdown in the task analysis to features, screens and course principles;
+- a traceability matrix from every interview problem and every breakdown in the task analysis to features, screens and course principles;
 - how the peer feedback and the instructor's feedback changed the design;
-- five key features with their justification;
+- key features with their justification;
 - stakeholders beyond the users;
 - limitations and what to test next.
 

@@ -18,7 +18,7 @@ interface Step {
 }
 
 const STEPS: readonly Step[] = [
-  { title: 'Plan in the chat you already use.', text: 'Start a trip chat in FairVoyage, or import your WhatsApp group chat.', Illustration: ChatPreview },
+  { title: 'Plan in the chat you already use.', text: 'Share links, reels, dates and budgets in one group chat.', Illustration: ChatPreview },
   { title: 'FairVoyage keeps track for you.', text: "Wishes and ideas are picked up from the chat. You confirm what's right.", Illustration: ChipsPreview },
   { title: 'Fair options, everyone agrees.', text: 'At most 3 options, each with its trade-offs. Nothing is final until the group approves.', Illustration: OptionsPreview },
 ];

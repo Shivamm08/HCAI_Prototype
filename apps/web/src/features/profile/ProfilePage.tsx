@@ -112,7 +112,7 @@ export function ProfilePage() {
             </span>
           }
           title="Data permissions"
-          sub={profile && !profile.permissions.aiProcessing ? 'AI processing is off' : 'Chat, calendar, links and AI'}
+          sub={profile && !profile.permissions.aiProcessing ? 'AI processing is off' : 'Chat and AI processing'}
         />
         <ListRow
           as="li"

@@ -1,6 +1,6 @@
 // "Up to date · checked 10:12 · organizes new messages automatically" with Sync now
 // (SPEC 3.5). It answers the peer feedback that the organizer was a one-time operation.
-import { CircleCheck, CloudOff, FileText, LoaderCircle, RefreshCw } from 'lucide-react';
+import { CircleCheck, CloudOff, LoaderCircle, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatClock } from '@fairvoyage/shared';
 import { useAIInfo, useProfile } from '../../api/hooks';
@@ -10,7 +10,7 @@ import { useTripContext } from '../../shell/TripRoot';
 import styles from './IdeasPage.module.css';
 
 export function SyncRow({ onSync, syncing }: { onSync: () => void; syncing: boolean }) {
-  const { bundle, trip } = useTripContext();
+  const { bundle } = useTripContext();
   const aiInfo = useAIInfo().data;
   const profile = useProfile().data;
   const aiOff = aiInfo?.mode === 'off';
@@ -20,7 +20,6 @@ export function SyncRow({ onSync, syncing }: { onSync: () => void; syncing: bool
   const checked = bundle.lastSyncAt ? formatClock(bundle.lastSyncAt) : undefined;
 
   const title = syncing ? 'Checking every message…' : reading ? 'Reading new messages…' : aiOff ? 'AI is off' : 'Up to date';
-  const imported = trip.source === 'whatsapp-import' ? 'Imported from WhatsApp export' : trip.source === 'paste' ? 'Imported from pasted messages' : undefined;
 
   return (
     <Card padding="none" className={styles.sync}>
@@ -48,12 +47,6 @@ export function SyncRow({ onSync, syncing }: { onSync: () => void; syncing: bool
             ? 'Links and screenshots are not sorted automatically.'
             : `${checked ? `Checked ${checked} · organizes` : 'Organizes'} new messages automatically`}
         </p>
-        {imported ? (
-          <p className={styles.syncSub}>
-            <FileText aria-hidden className={styles.syncSubIcon} />
-            {imported}
-          </p>
-        ) : null}
         {myAIOff && !aiOff ? (
           <p className={styles.syncSub}>
             Your AI processing is off, so your messages are skipped. <Link to={paths.permissions}>Change</Link>

@@ -1,4 +1,4 @@
-// One plan version (SPEC 3.7): its fairness and days, compare links and "Restore vN".
+// One plan version: its trade-offs and days, compare links and "Restore vN".
 import { useState } from 'react';
 import { GitCompareArrows, RotateCcw } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -117,7 +117,7 @@ export function PlanVersionPage() {
         onRequestChange={plan.status === 'voting' ? () => setChangeOpen(true) : undefined}
       />
       {plan.status === 'voting' || plan.status === 'approved' ? <ApprovalList plan={plan} members={members} personaId={personaId} /> : null}
-      <FairnessPanel plan={plan} members={members} personaId={personaId} wishes={bundle.wishes} compact />
+      <FairnessPanel plan={plan} members={members} personaId={personaId} />
 
       <section className={styles.section} aria-labelledby="version-days">
         <SectionHeader id="version-days" title={daysAndCities(plan)} />

@@ -76,7 +76,7 @@ export function TripsPage() {
               </ButtonLink>
             }
           >
-            Start a group chat, or import one from WhatsApp.
+            Start a group chat with your friends to gather ideas and plan together.
           </EmptyState>
         ) : shown.length === 0 ? (
           <EmptyState

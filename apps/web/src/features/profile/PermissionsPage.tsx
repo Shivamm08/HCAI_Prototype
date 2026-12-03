@@ -1,7 +1,7 @@
-// See SPEC 3.8, design screen 16. What FairVoyage may use (chat, calendar, booking & maps, AI processing),
-// "Download my data" and "Delete my data from a trip". Switches save at once and apply to all trips.
+// What FairVoyage may use (chat and AI processing), "Download my data" and "Delete my data from a trip".
+// Switches save at once and apply to all trips.
 import { useState } from 'react';
-import { CalendarDays, Download, FileJson, MapPin, MessageCircle, ShieldOff, Sparkles, Trash2, type LucideIcon } from 'lucide-react';
+import { Download, FileJson, MessageCircle, ShieldOff, Sparkles, Trash2, type LucideIcon } from 'lucide-react';
 import type { Profile, ProfilePatch, TripSummary } from '@fairvoyage/shared';
 import { api, apiPaths, optimistic, useAIInfo, useMutation, useProfile, useTrips } from '../../api/hooks';
 import { Avatar, Button, ButtonLink, Card, ListRow, Notice, PageHeader, SectionHeader, SkeletonText, Switch, TopBar, cx, useToast } from '../../design/components';
@@ -45,8 +45,6 @@ export function PermissionsPage() {
 
   const rows: PermissionRow[] = [
     { key: 'chat', title: 'Group chat', sub: 'Messages & shared links', icon: MessageCircle, tone: 'primary' },
-    { key: 'calendar', title: 'Calendar', sub: 'Your free dates only', icon: CalendarDays, tone: 'green' },
-    { key: 'bookingMaps', title: 'Booking & Maps', sub: 'Open links you share', icon: MapPin, tone: 'rose' },
     { key: 'aiProcessing', title: 'AI processing', sub: aiProcessingLine(ai), icon: Sparkles, tone: 'sand' },
   ];
   const aiOff = profile ? !profile.permissions.aiProcessing : false;

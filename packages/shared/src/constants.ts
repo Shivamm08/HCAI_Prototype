@@ -26,7 +26,7 @@ export const STORAGE_KEYS = { persona: 'fv.persona', onboarded: 'fv.onboarded' }
 export const UNDO_TIMEOUT_MS = 6000;
 /** At most this many suggestions per conflict ("Suggest another" stops here). */
 export const MAX_SUGGESTIONS_PER_CONFLICT = 5;
-/** Suggestions shown at once (SPEC principle 8 and P3: "Three is ideal"). */
+/** Suggestions shown at once ("Three is ideal"). */
 export const SUGGESTIONS_SHOWN = 3;
 
 // ---------- Idea categories ----------
@@ -175,10 +175,3 @@ export const APPROVAL_LABELS: Record<ApprovalResponse, string> = {
   changeRequested: 'Requested a change',
   pending: 'Waiting',
 };
-
-/** Plain-language explanation shown in "How is this calculated?" (SPEC 7.4). */
-export const FAIRNESS_METHOD =
-  "We check each person's confirmed wishes against the plan. A wish that is met counts fully, a partly met wish counts half and an unmet wish counts nothing. " +
-  'Hard limits weigh twice as much as nice-to-haves. Your score is the weighted share of your wishes that the plan meets. ' +
-  'The group score is the average of everyone\'s scores, and we always show the lowest score too, so nobody is left behind. ' +
-  'Hard limits are never broken without the person agreeing.';

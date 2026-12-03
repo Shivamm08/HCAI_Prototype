@@ -72,13 +72,13 @@ describe('domain', () => {
     expect(findDuplicateIdea('japan', candidate({ title: 'Searchresults', url: 'https://www.booking.com/searchresults.html?ss=Osaka' }))).toBeUndefined();
   });
 
-  it('stores organizer candidates once, with the source and an import marker for imported messages', () => {
-    const message = store.addMessage('japan', { authorId: 'ken', text: 'Golden Gai bars?', kind: 'text', source: 'import' });
+  it('stores organizer candidates once, with the chat source quote and message reference', () => {
+    const message = store.addMessage('japan', { authorId: 'ken', text: 'Golden Gai bars?', kind: 'text', source: 'app' });
     const found = candidate({ title: 'Golden Gai', category: 'food', categoryReason: "Food · the word 'bars'", quote: 'Golden Gai bars' });
     const first = upsertIdeaFromCandidate('japan', found, { messageId: message.id, sharedBy: 'ken', engine: 'rule', at: message.at });
     expect(first?.created).toBe(true);
     expect(first?.idea).toMatchObject({ categoryReason: "Food · the word 'bars'", status: 'new', votes: [], sharedBy: 'ken' });
-    expect(first?.idea.source).toMatchObject({ kind: 'import', messageId: message.id, quote: 'Golden Gai bars', engine: 'rule' });
+    expect(first?.idea.source).toMatchObject({ kind: 'chat', messageId: message.id, quote: 'Golden Gai bars', engine: 'rule' });
     expect(first?.idea.price).toEqual({ status: 'notFound' });
     const again = upsertIdeaFromCandidate('japan', found, { messageId: message.id, sharedBy: 'ken', engine: 'rule' });
     expect(again).toMatchObject({ created: false, idea: { id: first?.idea.id } });

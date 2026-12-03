@@ -12,7 +12,7 @@ import { usePersona } from '../../state/persona';
 import { ApprovalList, HardLimitBanner, VotingFooter } from './ApprovalPanel';
 import { ChangeRequestSheet } from './ChangeRequestSheet';
 import { FairnessPanel } from './FairnessPanel';
-import { ExportIcsButton, FinalPlan } from './FinalPlan';
+import { FinalPlan } from './FinalPlan';
 import { Itinerary } from './Itinerary';
 import { PLAN_STATUS_LABELS, approvalCount, daysAndCities } from './planModel';
 import styles from './Plan.module.css';
@@ -23,7 +23,7 @@ export function PlanPage() {
   if (!plan) return <NoPlan />;
   if (plan.status === 'approved') {
     return (
-      <Screen footer={<ExportIcsButton tripId={tripId} plan={plan} />}>
+      <Screen>
         <FinalPlan tripId={tripId} plan={plan} members={bundle.members} conflicts={bundle.conflicts} />
         <VersionList plans={bundle.plans} current={plan.version} tripId={tripId} />
       </Screen>
@@ -76,7 +76,7 @@ function NoPlan() {
       <EmptyState icon={<MapIcon aria-hidden />} title={open > 0 ? `Sort out ${plural(open, 'thing')} first` : 'All sorted. Draft the plan?'}>
         {open > 0
           ? 'You can also draft now. Open conflicts stay flagged in the plan until the group sorts them out.'
-          : 'FairVoyage drafts a day-by-day plan from the confirmed wishes, the accepted compromises and the ideas you shortlisted, with a fairness score for everyone.'}
+          : 'FairVoyage drafts a day-by-day plan from the confirmed wishes, the accepted compromises and the ideas you shortlisted, showing what each person gets and gives up.'}
       </EmptyState>
     </Screen>
   );
@@ -131,7 +131,7 @@ function OpenPlan({ plan }: { plan: PlanVersion }) {
         <PageHeader
           badge={
             <Chip size="sm" variant="primary">
-              Plan v{plan.version} · {plan.fairness.group}% fair
+              Plan v{plan.version} · {PLAN_STATUS_LABELS[plan.status]}
             </Chip>
           }
           title="Ready to approve?"
@@ -200,7 +200,7 @@ function OpenPlan({ plan }: { plan: PlanVersion }) {
       {voting ? (
         <SectionHeader as="h2" variant="title" title={plan.title} sub={`${dates} · ${daysAndCities(plan)}`} className={styles.planHeading} />
       ) : null}
-      <FairnessPanel plan={plan} members={members} personaId={personaId} wishes={bundle.wishes} compact={voting} />
+      <FairnessPanel plan={plan} members={members} personaId={personaId} />
 
       <section className={styles.section} aria-labelledby="plan-days">
         <SectionHeader id="plan-days" title={`Plan v${plan.version} · ${daysAndCities(plan)}`} sub={voting ? undefined : 'Tap a day to see the plan, links and what it solves.'} />
@@ -230,7 +230,7 @@ function VersionList({ plans, current, tripId }: { plans: PlanVersion[]; current
                 {version.version === current ? <span className={styles.currentTag}>Current</span> : null}
               </span>
               <span className={styles.versionMeta}>
-                {PLAN_STATUS_LABELS[version.status]} · {version.fairness.group}% fair
+                {PLAN_STATUS_LABELS[version.status]}
               </span>
               <ChevronRight aria-hidden className={styles.dayChevron} />
             </Link>
