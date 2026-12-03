@@ -1,0 +1,210 @@
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 8px calc(var(--fv-page-x) - 6px) 0;
+}
+
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--fv-tap);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--fv-radius-sm);
+  background: none;
+  color: var(--fv-primary);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.textButton svg {
+  width: 22px;
+  height: 22px;
+  margin-left: -4px;
+}
+
+.textButton:hover {
+  color: var(--fv-primary-press);
+}
+
+/* ---------- Brand ---------- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px var(--fv-title-x) 0;
+}
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--fv-primary);
+  color: #fff;
+}
+
+.logo svg {
+  width: 26px;
+  height: 26px;
+}
+
+.brandName {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Steps ---------- */
+.carousel {
+  overflow: hidden;
+  margin: 0 calc(-1 * var(--fv-page-x));
+  border-radius: 2px;
+  touch-action: pan-y;
+}
+
+.carousel:focus-visible {
+  outline-offset: -3px;
+}
+
+.track {
+  display: flex;
+  transition: transform 220ms var(--fv-ease);
+}
+
+.slide {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 100%;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px var(--fv-page-x) 4px;
+}
+
+.title {
+  padding: 0 var(--fv-title-x);
+  font-size: var(--fv-text-page);
+  font-weight: 800;
+  letter-spacing: var(--fv-tracking-title);
+  line-height: 1.12;
+}
+
+.lead {
+  padding: 0 var(--fv-title-x);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--fv-ink-3);
+}
+
+.illustration {
+  margin-top: 8px;
+}
+
+/* ---------- Footer: dots and Next ---------- */
+.stepControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 2px;
+}
+
+.dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--fv-line-3);
+  cursor: pointer;
+  transition:
+    width var(--fv-dur) var(--fv-ease),
+    background-color var(--fv-dur) var(--fv-ease);
+}
+
+/* 44px hit area around each small dot. */
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: -18px -8px;
+}
+
+.dotActive {
+  width: 24px;
+  background: var(--fv-primary);
+}
+
+.next {
+  min-width: 148px;
+}
+
+/* ---------- Ready: persona and consent ---------- */
+.ready {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.persona,
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.personaText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.personaHint {
+  font-size: var(--fv-text-meta);
+  color: var(--fv-ink-3);
+}
+
+/* The demo toolbar ("Viewing as") only shows next to the phone frame, so the hint does too. */
+@media (max-width: 499px) {
+  .personaHint {
+    display: none;
+  }
+}
+
+.consent {
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--fv-ink-2);
+}
+
+.consentIcon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--fv-green-tint);
+  color: var(--fv-green-ink);
+}
+
+.consentIcon svg {
+  width: 20px;
+  height: 20px;
+}

@@ -1,0 +1,63 @@
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, var(--fv-bg-2) 0%, var(--fv-line) 40%, var(--fv-bg-2) 80%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.shimmer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fv-primary-ink);
+}
+
+.shimmerIcon {
+  display: inline-flex;
+  color: var(--fv-primary);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.shimmerIcon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.shimmerText {
+  background: linear-gradient(90deg, var(--fv-primary-ink) 0%, var(--fv-primary-soft) 45%, var(--fv-primary-ink) 90%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.8s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Without motion the text stays fully readable. */
+@media (prefers-reduced-motion: reduce) {
+  .shimmerText {
+    background: none;
+    color: var(--fv-primary-ink);
+  }
+}

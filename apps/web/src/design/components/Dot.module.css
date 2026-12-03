@@ -1,0 +1,51 @@
+.dot {
+  --dot-size: 8px;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: 999px;
+  background: var(--dot-color);
+}
+
+.primary {
+  --dot-color: var(--fv-primary);
+}
+
+.amber {
+  --dot-color: var(--fv-amber-dot);
+}
+
+.green {
+  --dot-color: var(--fv-green-soft);
+}
+
+.rose {
+  --dot-color: var(--fv-rose-soft);
+}
+
+.neutral {
+  --dot-color: var(--fv-line-3);
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.count-primary {
+  background: var(--fv-primary);
+  color: #fff;
+}
+
+.count-amber {
+  background: var(--fv-amber-tint);
+  color: var(--fv-amber-ink);
+}

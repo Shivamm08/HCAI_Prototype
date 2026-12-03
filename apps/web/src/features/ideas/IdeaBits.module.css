@@ -1,0 +1,93 @@
+.tile {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-bg-2);
+  color: var(--fv-ink-2);
+}
+
+.md {
+  width: 44px;
+  height: 44px;
+}
+
+.md svg {
+  width: 21px;
+  height: 21px;
+}
+
+.sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.sm svg {
+  width: 16px;
+  height: 16px;
+}
+
+.tile-stay {
+  background: var(--fv-rose-tint);
+  color: var(--fv-rose-ink);
+}
+
+.tile-food {
+  background: var(--fv-sand-tint);
+  color: var(--fv-sand-ink);
+}
+
+.tile-sight {
+  background: var(--fv-primary-tint);
+  color: var(--fv-primary-ink);
+}
+
+.tile-activity {
+  background: var(--fv-green-tint);
+  color: var(--fv-green-ink);
+}
+
+.tile-transport {
+  background: var(--fv-member-teal-bg);
+  color: var(--fv-member-teal-ink);
+}
+
+.tile-other {
+  background: var(--fv-bg-2);
+  color: var(--fv-ink-2);
+}
+
+.mark {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: var(--fv-primary-tint);
+  color: var(--fv-primary-ink);
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.new {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--fv-primary-ink);
+  white-space: nowrap;
+}
+
+.newDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fv-primary);
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

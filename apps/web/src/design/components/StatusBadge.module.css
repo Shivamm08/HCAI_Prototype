@@ -1,0 +1,49 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--fv-radius-chip);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.icon {
+  width: 12px;
+  height: 12px;
+}
+
+.md {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.md .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.extracted {
+  background: var(--fv-primary-tint-2);
+  color: var(--fv-primary-ink);
+}
+
+.estimated {
+  background: var(--fv-amber-tint);
+  color: var(--fv-amber-ink);
+}
+
+.notFound {
+  background: var(--fv-bg-2);
+  color: var(--fv-ink-2);
+}
+
+.verified {
+  background: var(--fv-green-tint);
+  color: var(--fv-green-ink);
+}

@@ -1,0 +1,60 @@
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+}
+
+.track {
+  stroke: var(--fv-green-tint);
+}
+
+.value {
+  stroke: var(--fv-green-soft);
+  transition: stroke-dashoffset 600ms var(--fv-ease);
+  animation: draw 700ms var(--fv-ease);
+}
+
+.label {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--fv-ink);
+}
+
+.number {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.approx {
+  font-size: 0.62em;
+  font-weight: 700;
+  color: var(--fv-ink-3);
+  letter-spacing: 0;
+}
+
+.caption {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--fv-ink-3);
+}
+
+/* Draws the ring from empty on first render. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--ring-empty);
+  }
+}

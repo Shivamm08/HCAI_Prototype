@@ -1,0 +1,50 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px 0 4px;
+  border-radius: var(--fv-radius-chip);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.name {
+  color: var(--fv-ink);
+  font-weight: 700;
+}
+
+.fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.6;
+}
+
+.fits {
+  background: var(--fv-green-tint-2);
+  color: var(--fv-green-ink);
+}
+
+.partly {
+  background: var(--fv-amber-tint);
+  color: var(--fv-amber-ink);
+}
+
+.no {
+  background: var(--fv-rose-tint);
+  color: var(--fv-rose-ink);
+}

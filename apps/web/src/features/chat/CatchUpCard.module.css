@@ -1,0 +1,85 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px var(--fv-page-x) 0;
+  padding: 10px 12px 12px 14px;
+  border-radius: var(--fv-radius-tile);
+  background: var(--fv-card);
+  box-shadow: var(--fv-shadow-1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  min-width: 0;
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  color: var(--fv-ink-3);
+}
+
+/* "Last here Sun 19:40" on its own line, so the title never breaks mid-phrase. */
+.since {
+  display: block;
+  margin-top: 1px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.markRead {
+  flex-shrink: 0;
+  margin: -6px -6px -6px 0;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fv-primary-tint-2);
+  color: var(--fv-primary-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--fv-dur-fast) var(--fv-ease);
+}
+
+/* 44px tap target around the 32px pill. */
+.item::after {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+
+.item:hover {
+  background: var(--fv-primary-tint);
+  text-decoration: none;
+}
+
+.item svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+}

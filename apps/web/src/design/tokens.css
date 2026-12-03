@@ -1,0 +1,70 @@
+/*
+ * FairVoyage design tokens.
+ * The first block is the token list of SPEC section 4 and must keep these exact values.
+ * The blocks after it add tokens the components need (member colours, type, spacing, motion).
+ */
+
+:root {
+  /* ---------- SPEC section 4 (exact) ---------- */
+  --fv-ink: #1D1D1F;          --fv-ink-2: #48484C;      --fv-ink-3: #6E6E73;    --fv-ink-4: #8A8A8F;
+  --fv-bg: #F5F5F7;           --fv-bg-2: #EFEFF2;       --fv-card: #FFFFFF;     --fv-inset: #F7F7F9;
+  --fv-line: #E8E8ED;         --fv-line-2: #DCDCE2;     --fv-line-3: #C7C7CC;
+  --fv-primary: #5B67CA;      --fv-primary-press: #4F5BBF; --fv-primary-ink: #3E4AA3;
+  --fv-primary-tint: #E4E7F8; --fv-primary-tint-2: #ECEEFA; --fv-primary-soft: #8E96D8;
+  --fv-green-ink: #2F6A4B;    --fv-green: #3B7356;      --fv-green-tint: #E1F0E7; --fv-green-tint-2: #EAF4EE; --fv-green-soft: #7FB89A;
+  --fv-amber-ink: #8F531B;    --fv-amber: #B5703A;      --fv-amber-tint: #FBEFE3; --fv-amber-dot: #E9A66C;
+  --fv-rose-ink: #97384F;     --fv-rose-tint: #F7E3E8;  --fv-rose-soft: #C98A9A;
+  --fv-sand-ink: #77561A;     --fv-sand-tint: #F3ECDD;
+  --fv-radius-card: 20px; --fv-radius-tile: 16px; --fv-radius-chip: 999px; --fv-radius-sm: 12px;
+  --fv-shadow-1: 0 1px 4px rgba(29,29,31,.12); --fv-shadow-2: 0 4px 16px rgba(29,29,31,.08);
+
+  /* ---------- Member colours (bg = tint, ink = initial/text). Same values as MEMBER_COLORS in @fairvoyage/shared. ---------- */
+  --fv-member-indigo-bg: #E4E7F8; --fv-member-indigo-ink: #3E4AA3;
+  --fv-member-rose-bg: #F7E3E8;   --fv-member-rose-ink: #97384F;
+  --fv-member-green-bg: #E1F0E7;  --fv-member-green-ink: #2F6A4B;
+  --fv-member-sand-bg: #F3ECDD;   --fv-member-sand-ink: #77561A;
+  --fv-member-teal-bg: #E0F2F1;   --fv-member-teal-ink: #1F6F6A;
+  --fv-member-violet-bg: #EEE6F8; --fv-member-violet-ink: #5E3E8F;
+
+  /* ---------- Typography (SPEC section 4 type scale) ---------- */
+  --fv-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fv-text-page: 32px;      /* page titles, 800, -0.025em */
+  --fv-text-section: 26px;   /* section titles, 800 */
+  --fv-text-card: 17px;      /* card titles, 700 */
+  --fv-text-body: 16px;      /* body, 500 */
+  --fv-text-body-sm: 15px;
+  --fv-text-meta: 13.5px;    /* meta, 500, ink-3 */
+  --fv-text-label: 12px;     /* labels, 700, uppercase, 0.04em */
+  --fv-tracking-title: -0.025em;
+  --fv-tracking-label: 0.04em;
+
+  /* ---------- Layout ---------- */
+  --fv-page-x: 20px;          /* horizontal page padding (cards start here) */
+  --fv-title-x: 8px;          /* extra indent of titles and labels inside the page padding */
+  --fv-gap-1: 4px;
+  --fv-gap-2: 8px;
+  --fv-gap-3: 12px;
+  --fv-gap-4: 16px;
+  --fv-gap-5: 20px;
+  --fv-gap-6: 24px;
+  --fv-gap-8: 32px;
+  --fv-tap: 44px;             /* minimum tap target */
+  --fv-radius-button: 18px;   /* large buttons */
+  --fv-radius-input: 16px;
+  --fv-frame-width: 390px;
+  --fv-frame-height: 844px;
+
+  /* ---------- Motion ---------- */
+  --fv-dur-fast: 150ms;
+  --fv-dur: 200ms;
+  --fv-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---------- Layers and overlays ---------- */
+  --fv-z-sticky: 5;
+  --fv-z-sheet: 50;
+  --fv-z-toast: 60;
+  --fv-z-menu: 80;
+  --fv-backdrop: rgba(29, 29, 31, 0.36);
+  --fv-focus-ring: 2.5px solid var(--fv-primary);
+  --fv-shadow-3: 0 12px 40px rgba(29, 29, 31, 0.18);
+}

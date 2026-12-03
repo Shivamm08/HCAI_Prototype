@@ -1,0 +1,52 @@
+.badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 7px 0 6px;
+  border: 0;
+  border-radius: var(--fv-radius-chip);
+  background: var(--fv-primary-tint-2);
+  color: var(--fv-primary-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+.icon {
+  width: 11px;
+  height: 11px;
+}
+
+.md {
+  height: 24px;
+  padding: 0 9px 0 8px;
+  font-size: 12.5px;
+}
+
+.md .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.interactive {
+  cursor: pointer;
+  transition: background-color var(--fv-dur-fast) var(--fv-ease);
+}
+
+.interactive:hover {
+  background: var(--fv-primary-tint);
+  text-decoration: none;
+}
+
+/* 44px hit area around the small badge. */
+.interactive::after {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
+}

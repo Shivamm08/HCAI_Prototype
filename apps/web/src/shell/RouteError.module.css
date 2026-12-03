@@ -1,0 +1,72 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 24px;
+  background: var(--fv-bg);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  border-radius: var(--fv-radius-card);
+  background: var(--fv-card);
+  box-shadow: var(--fv-shadow-2);
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.text {
+  color: var(--fv-ink-2);
+}
+
+.detail {
+  padding: 10px 12px;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-bg-2);
+  font-size: 13px;
+  color: var(--fv-ink-3);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--fv-primary);
+  color: #fff;
+}
+
+.secondary {
+  background: var(--fv-primary-tint-2);
+  color: var(--fv-primary-ink);
+}
+
+.secondary:hover {
+  text-decoration: none;
+}

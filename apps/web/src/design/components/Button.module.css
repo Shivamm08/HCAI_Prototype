@@ -1,0 +1,148 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  user-select: none;
+  transition:
+    background-color var(--fv-dur-fast) var(--fv-ease),
+    color var(--fv-dur-fast) var(--fv-ease),
+    transform var(--fv-dur-fast) var(--fv-ease),
+    opacity var(--fv-dur-fast) var(--fv-ease);
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  opacity: 0.45;
+}
+
+.button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Long labels wrap onto a second line instead of being cut off on narrow phones. */
+.label {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* ---------- Sizes ---------- */
+.sm {
+  min-height: 36px;
+  padding: 4px 14px;
+  gap: 6px;
+  border-radius: var(--fv-radius-sm);
+  font-size: 14px;
+}
+
+.sm svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Keeps the tap target at 44px without making the small button look bigger. */
+.sm::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.md {
+  min-height: 44px;
+}
+
+.lg {
+  min-height: 56px;
+  padding: 8px 24px;
+  gap: 10px;
+  border-radius: var(--fv-radius-button);
+  font-size: 17px;
+}
+
+.lg svg {
+  width: 20px;
+  height: 20px;
+}
+
+.block {
+  display: flex;
+  flex-shrink: 1;
+  width: 100%;
+}
+
+/* ---------- Variants ---------- */
+.primary {
+  background: var(--fv-primary);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--fv-primary-press);
+}
+
+.secondary {
+  background: var(--fv-primary-tint-2);
+  color: var(--fv-primary-ink);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--fv-primary-tint);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--fv-primary);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--fv-primary-tint-2);
+}
+
+.danger {
+  background: var(--fv-rose-ink);
+  color: #fff;
+}
+
+.danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.amber {
+  background: var(--fv-amber-tint);
+  color: var(--fv-amber-ink);
+}
+
+.amber:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

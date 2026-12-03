@@ -1,0 +1,103 @@
+.viewport {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--fv-toast-bottom, 96px) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--fv-z-toast);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.fixed {
+  position: fixed;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 8px 8px 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--fv-ink);
+  box-shadow: var(--fv-shadow-3);
+  color: #fff;
+  pointer-events: auto;
+  animation: toastIn var(--fv-dur) var(--fv-ease);
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.success .icon {
+  color: var(--fv-green-soft);
+}
+
+.error .icon {
+  color: var(--fv-rose-soft);
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.action {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fv-primary-soft);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.action:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.action:focus-visible {
+  outline-color: var(--fv-primary-soft);
+}
+
+/* Thin bar that shows how long Undo is still available. */
+.timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--fv-primary-soft);
+  transform-origin: left center;
+  animation-name: countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes countdown {
+  to {
+    transform: scaleX(0);
+  }
+}

@@ -1,0 +1,1067 @@
+/* New trip (SPEC 3.3, design screen 03): white rounded fields on the grey page, uppercase labels. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  padding: 0 var(--fv-title-x);
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  color: var(--fv-ink-3);
+}
+
+.hint {
+  padding: 0 var(--fv-title-x);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--fv-ink-3);
+}
+
+.hintWarning {
+  font-weight: 600;
+  color: var(--fv-amber-ink);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 var(--fv-title-x);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fv-rose-ink);
+}
+
+.error svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.footerReason {
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--fv-ink-3);
+}
+
+/* ---------- Destinations: chips plus "Add city" ---------- */
+.chipBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 10px 12px;
+  border-radius: var(--fv-radius-input);
+  background: var(--fv-card);
+  cursor: text;
+  transition: box-shadow var(--fv-dur-fast) var(--fv-ease);
+}
+
+.chipBox:focus-within {
+  box-shadow: inset 0 0 0 2px var(--fv-primary);
+}
+
+.placeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 4px 0 14px;
+  border-radius: var(--fv-radius-chip);
+  background: var(--fv-primary-tint);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fv-primary-ink);
+  overflow-wrap: anywhere;
+}
+
+.placeRemove {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fv-primary-ink);
+  cursor: pointer;
+  transition: background-color var(--fv-dur-fast) var(--fv-ease);
+}
+
+.placeRemove::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.placeRemove:hover {
+  background: var(--fv-primary-tint-2);
+}
+
+.placeRemove svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+.chipInput {
+  flex: 1;
+  min-width: 110px;
+  height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--fv-ink);
+}
+
+.chipInput::placeholder {
+  color: var(--fv-ink-4);
+}
+
+/* The box draws the focus ring. */
+.chipInput:focus-visible {
+  outline: none;
+}
+
+.undecided {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 14px 10px 12px;
+  border-radius: var(--fv-radius-input);
+  background: var(--fv-card);
+}
+
+.undecidedIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-sand-tint);
+  color: var(--fv-sand-ink);
+}
+
+.undecidedIcon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.undecidedText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--fv-ink);
+  cursor: pointer;
+}
+
+.undecidedSub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fv-ink-3);
+}
+
+/* ---------- Dates: two tiles, each opens the phone's date picker ---------- */
+.dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dateTile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 40px 10px 16px;
+  border-radius: var(--fv-radius-input);
+  background: var(--fv-card);
+  cursor: pointer;
+  transition: box-shadow var(--fv-dur-fast) var(--fv-ease);
+}
+
+.dateTile:focus-within {
+  box-shadow: inset 0 0 0 2px var(--fv-primary);
+}
+
+.dateTileInvalid {
+  box-shadow: inset 0 0 0 1.5px var(--fv-rose-ink);
+}
+
+.dateLabel {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fv-ink-3);
+}
+
+.dateValue {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fv-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.datePlaceholder {
+  font-weight: 500;
+  color: var(--fv-ink-4);
+}
+
+.dateIcon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--fv-ink-4);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The real date input covers the tile, invisible, so taps and keyboard reach it directly. */
+.dateInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dateInput::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* ---------- Start from ---------- */
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fieldset > legend {
+  margin-bottom: 8px;
+}
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--fv-radius-card);
+  background: var(--fv-card);
+}
+
+.mode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color var(--fv-dur-fast) var(--fv-ease);
+}
+
+/* Inset hairline between options. */
+.mode + .mode::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 68px;
+  right: 16px;
+  border-top: 1px solid var(--fv-line);
+}
+
+.mode:hover {
+  background: var(--fv-inset);
+}
+
+.modeChecked,
+.modeChecked:hover {
+  background: var(--fv-primary-tint-2);
+}
+
+.mode:has(.modeRadio:focus-visible) {
+  outline: var(--fv-focus-ring);
+  outline-offset: -3px;
+  border-radius: var(--fv-radius-card);
+}
+
+/* Visually hidden; the whole row is the control. */
+.modeRadio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modeIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-inset);
+  color: var(--fv-ink-2);
+}
+
+.modeChecked .modeIcon {
+  background: var(--fv-card);
+  color: var(--fv-primary);
+}
+
+.modeIcon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.modeText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.modeTitle {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--fv-ink);
+}
+
+.modeSub {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--fv-ink-3);
+}
+
+/* Radio circle; filled ring when chosen (the text and row tint say it too). */
+.modeCheck {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--fv-line-3);
+  background: var(--fv-card);
+  transition: box-shadow var(--fv-dur-fast) var(--fv-ease);
+}
+
+.modeChecked .modeCheck {
+  box-shadow: inset 0 0 0 7px var(--fv-primary);
+}
+
+/* ---------- Members ---------- */
+.memberBox {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 10px 4px;
+  padding: 16px 12px 14px;
+  border-radius: var(--fv-radius-card);
+  background: var(--fv-card);
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: var(--fv-tap);
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--fv-radius-sm);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.personToggle {
+  cursor: pointer;
+}
+
+.personToggle:hover .personAvatar {
+  transform: scale(1.04);
+}
+
+.personAvatar {
+  position: relative;
+  display: inline-flex;
+  transition:
+    transform var(--fv-dur-fast) var(--fv-ease),
+    opacity var(--fv-dur-fast) var(--fv-ease);
+}
+
+.personOff .personAvatar {
+  opacity: 0.42;
+}
+
+.personName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--fv-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.personOff .personName {
+  font-weight: 500;
+  color: var(--fv-ink-3);
+}
+
+/* In or out, shown as an icon as well as by the faded avatar. */
+.personBadge {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--fv-card);
+  box-shadow: 0 0 0 2px var(--fv-card), inset 0 0 0 1.5px var(--fv-line-3);
+  color: var(--fv-ink-3);
+}
+
+.personBadgeOn {
+  background: var(--fv-primary);
+  box-shadow: 0 0 0 2px var(--fv-card);
+  color: #fff;
+}
+
+.personBadge svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+.personOff .personBadge {
+  /* The badge stays fully visible on a faded avatar. */
+  opacity: 1;
+}
+
+.addCircle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--fv-primary-soft);
+  color: var(--fv-primary);
+}
+
+.addCircle svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Sheets are white, so their fields get the grey inset look (the error ring still shows). */
+.sheetField > div {
+  background: var(--fv-inset);
+  box-shadow: inset 0 0 0 1px var(--fv-line);
+}
+
+.sheetField > div:focus-within {
+  box-shadow: inset 0 0 0 2px var(--fv-primary);
+}
+
+.sheetField > div:has([aria-invalid='true']) {
+  box-shadow: inset 0 0 0 1.5px var(--fv-rose-ink);
+}
+
+/* ---------- Import: choose, preview, who is who ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.reading {
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 16px 18px;
+  border-radius: var(--fv-radius-card);
+  background: var(--fv-card);
+  box-shadow: inset 0 0 0 1.5px var(--fv-line-2);
+  text-align: center;
+  transition:
+    background-color var(--fv-dur-fast) var(--fv-ease),
+    box-shadow var(--fv-dur-fast) var(--fv-ease);
+}
+
+.dropzoneActive {
+  background: var(--fv-primary-tint-2);
+  box-shadow: inset 0 0 0 2px var(--fv-primary);
+}
+
+.dropIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--fv-green-tint);
+  color: var(--fv-green-ink);
+}
+
+.dropIcon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.dropTitle {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fv-ink);
+}
+
+.dropHow {
+  max-width: 300px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--fv-ink-3);
+}
+
+.dropHow strong {
+  font-weight: 700;
+  color: var(--fv-ink-2);
+}
+
+.dropActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sourceRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 6px 4px 14px;
+  border-radius: var(--fv-radius-input);
+  background: var(--fv-card);
+}
+
+.sourceIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--fv-green);
+}
+
+.sourceIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sourceName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fv-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.found {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--fv-ink);
+}
+
+.previewMeta {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--fv-ink-3);
+}
+
+.previewLines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-inset);
+  list-style: none;
+}
+
+.previewLine {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--fv-ink-2);
+}
+
+.previewAuthor {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--fv-ink);
+}
+
+.previewAuthor::after {
+  content: ':';
+}
+
+.previewText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.suggestionIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-primary-tint);
+  color: var(--fv-primary-ink);
+}
+
+.suggestionIconApplied {
+  background: var(--fv-card);
+  color: var(--fv-green);
+}
+
+.suggestionIcon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.suggestionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.suggestionTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--fv-ink);
+}
+
+.suggestionChip {
+  align-self: flex-start;
+}
+
+.suggestionQuote {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--fv-ink-2);
+}
+
+.suggestionButton {
+  align-self: flex-start;
+}
+
+.mapping {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mapRow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 12px 16px;
+}
+
+.mapRow + .mapRow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 68px;
+  right: 16px;
+  border-top: 1px solid var(--fv-line);
+}
+
+.mapLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mapAuthor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mapName {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fv-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapCount {
+  font-size: 13px;
+  color: var(--fv-ink-3);
+}
+
+.mapRowSkipped .mapLine > :first-child {
+  opacity: 0.42;
+}
+
+.mapRowSkipped .mapName {
+  color: var(--fv-ink-3);
+}
+
+.mapSelectWrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  max-width: 52%;
+}
+
+.mapSelect {
+  width: 100%;
+  min-width: 128px;
+  height: var(--fv-tap);
+  padding: 0 34px 0 12px;
+  border: 0;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-bg-2);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fv-ink);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.mapSelectIcon {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  color: var(--fv-ink-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The new member's name lines up under the export name. */
+.mapNewName {
+  margin-left: 52px;
+}
+
+.mapNewName > div {
+  min-height: var(--fv-tap);
+  background: var(--fv-inset);
+  box-shadow: inset 0 0 0 1px var(--fv-line);
+}
+
+.mapNewName > div:focus-within {
+  box-shadow: inset 0 0 0 2px var(--fv-primary);
+}
+
+.mapNewName input {
+  min-height: 40px;
+  font-size: 15.5px;
+}
+
+.mapNewTag {
+  padding: 3px 8px;
+  border-radius: var(--fv-radius-chip);
+  background: var(--fv-primary-tint);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  color: var(--fv-primary-ink);
+}
+
+/* ---------- Import & organize: progress, then the result ---------- */
+.progressCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 20px 22px;
+  text-align: center;
+}
+
+.progressIcon,
+.doneIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+}
+
+.progressIcon {
+  background: var(--fv-primary-tint);
+  color: var(--fv-primary);
+  animation: fv-import-pulse 1.4s var(--fv-ease) infinite alternate;
+}
+
+.progressIcon svg,
+.doneIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+@keyframes fv-import-pulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.progressTitle {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--fv-ink);
+}
+
+.progressSub {
+  font-size: 14px;
+  color: var(--fv-ink-3);
+}
+
+.progressBar {
+  align-self: stretch;
+  height: 6px;
+  margin: 10px 0 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fv-bg-2);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fv-primary);
+  transition: width 400ms var(--fv-ease);
+}
+
+.progressSteps {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0 4px;
+  list-style: none;
+  text-align: left;
+}
+
+.progressStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fv-ink-3);
+}
+
+.progressStepDone {
+  color: var(--fv-ink-2);
+}
+
+.progressStepNow {
+  font-weight: 700;
+  color: var(--fv-ink);
+}
+
+.progressMark {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--fv-line-2);
+}
+
+.progressStepNow .progressMark {
+  box-shadow: inset 0 0 0 2px var(--fv-primary);
+}
+
+.progressStepDone .progressMark {
+  background: var(--fv-green-tint);
+  box-shadow: none;
+  color: var(--fv-green-ink);
+}
+
+.progressMark svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.doneCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 20px 22px;
+  text-align: center;
+}
+
+.doneIcon {
+  background: var(--fv-green-tint);
+  color: var(--fv-green);
+}
+
+.doneTitle {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--fv-ink);
+}
+
+/* Focus moves here when the import is done, so screen readers start at the result. */
+.doneTitle:focus {
+  outline: none;
+}
+
+.doneLine {
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--fv-ink-2);
+}
+
+.doneStats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doneStat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--fv-radius-chip);
+  background: var(--fv-inset);
+  box-shadow: inset 0 0 0 1px var(--fv-line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fv-ink-2);
+}
+
+.doneStat svg {
+  width: 16px;
+  height: 16px;
+  color: var(--fv-primary);
+}
+
+.doneHint {
+  padding: 0 var(--fv-title-x);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--fv-ink-3);
+}

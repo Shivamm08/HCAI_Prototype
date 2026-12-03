@@ -1,0 +1,192 @@
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: var(--fv-z-sheet);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: auto;
+}
+
+.fixed {
+  position: fixed;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--fv-backdrop);
+  animation: fadeIn var(--fv-dur) var(--fv-ease);
+}
+
+.backdropOut {
+  animation: fadeOut var(--fv-dur) var(--fv-ease) forwards;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 40px);
+  border-radius: 28px 28px 0 0;
+  background: var(--fv-card);
+  box-shadow: var(--fv-shadow-3);
+  animation: sheetIn var(--fv-dur) var(--fv-ease);
+  transition: transform var(--fv-dur) var(--fv-ease);
+}
+
+.panel:focus-visible {
+  outline: none;
+}
+
+.tall {
+  height: calc(100% - 40px);
+}
+
+.panelOut {
+  animation: sheetOut var(--fv-dur) var(--fv-ease) forwards;
+}
+
+.dragging {
+  transition: none;
+}
+
+.grabberZone {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 24px;
+  padding-top: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--fv-line-2);
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 1;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 24px 20px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-right: 32px;
+  margin-bottom: 16px;
+}
+
+.headerHidden {
+  margin-bottom: 0;
+}
+
+.iconTile {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 8px 0 6px;
+  border-radius: 14px;
+}
+
+.iconTile svg {
+  width: 24px;
+  height: 24px;
+}
+
+.tone-primary {
+  background: var(--fv-primary-tint-2);
+  color: var(--fv-primary);
+}
+
+.tone-amber {
+  background: var(--fv-amber-tint);
+  color: var(--fv-amber);
+}
+
+.tone-green {
+  background: var(--fv-green-tint);
+  color: var(--fv-green);
+}
+
+.tone-rose {
+  background: var(--fv-rose-tint);
+  color: var(--fv-rose-ink);
+}
+
+.tone-neutral {
+  background: var(--fv-bg-2);
+  color: var(--fv-ink-2);
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--fv-ink-3);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 12px 24px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--fv-line);
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* No "from": the animation starts where a drag left the sheet. */
+@keyframes sheetOut {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}

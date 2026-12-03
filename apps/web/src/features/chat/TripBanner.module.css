@@ -1,0 +1,36 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px var(--fv-page-x) 0;
+  padding: 8px 12px;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-primary-tint-2);
+  color: var(--fv-primary-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color var(--fv-dur-fast) var(--fv-ease);
+}
+
+.banner:hover {
+  background: var(--fv-primary-tint);
+  text-decoration: none;
+}
+
+.icon,
+.chevron {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--fv-primary);
+}
+
+/* Wraps instead of cutting off the plan status on narrow phones. */
+.text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}

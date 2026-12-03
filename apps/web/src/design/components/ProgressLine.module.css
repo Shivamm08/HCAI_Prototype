@@ -1,0 +1,50 @@
+.line {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.bar {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--fv-line-2);
+  transition: background-color var(--fv-dur) var(--fv-ease);
+}
+
+.name {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--fv-ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.done .bar {
+  background: var(--fv-primary-soft);
+}
+
+.current .bar {
+  background: var(--fv-primary);
+}
+
+.current .name {
+  color: var(--fv-primary-ink);
+  font-weight: 800;
+}
+
+.compact .step {
+  gap: 0;
+}

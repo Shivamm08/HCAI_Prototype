@@ -1,0 +1,44 @@
+.card {
+  display: block;
+  margin: 0;
+  border-radius: var(--fv-radius-card);
+  background: var(--fv-card);
+  color: var(--fv-ink);
+  list-style: none;
+}
+
+.pad-none {
+  padding: 0;
+}
+
+.pad-sm {
+  padding: 12px;
+}
+
+.pad-md {
+  padding: 16px;
+}
+
+.pad-lg {
+  padding: 20px;
+}
+
+.elevated {
+  box-shadow: var(--fv-shadow-2);
+}
+
+.tone-default {
+  background: var(--fv-card);
+}
+
+.tone-primary {
+  background: var(--fv-primary-tint-2);
+}
+
+.tone-amber {
+  background: var(--fv-amber-tint);
+}
+
+.tone-green {
+  background: var(--fv-green-tint-2);
+}

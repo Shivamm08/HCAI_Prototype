@@ -1,0 +1,95 @@
+/* Shared by AppLayout, TripLayout and TripRoot. */
+.layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- Trip header ---------- */
+.tripHeader {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--fv-line);
+  background: var(--fv-bg);
+}
+
+/* The segmented control sits inside the page margins and keeps its own grey padding
+   (design screen 04). Two classes, so this wins over the control's width: 100%. */
+.tripHeader .tabs {
+  width: auto;
+  margin: 0 var(--fv-page-x);
+}
+
+.progress {
+  padding: 0 calc(var(--fv-page-x) + 2px);
+}
+
+/* Filled by <PinnedBanner> (the chat's trip banner); takes no space when empty.
+   The hairline marks where the scrolling content starts, so a message that is
+   half scrolled away never looks attached to the pinned cards. */
+.bannerSlot {
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--fv-line);
+}
+
+.bannerSlot:empty {
+  display: none;
+}
+
+/* ---------- Loading and error states ---------- */
+.skeletonHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px var(--fv-page-x);
+}
+
+.skeletonTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skeletonLines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.skeletonBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px var(--fv-page-x);
+}
+
+.skeletonBubble {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.skeletonBubbleMine {
+  justify-content: flex-end;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  padding: 24px var(--fv-page-x);
+}

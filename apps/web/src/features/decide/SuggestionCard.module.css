@@ -1,0 +1,111 @@
+/* Suggestion card (design screens 07 and 08). */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 20px 18px;
+  border: 2px solid transparent;
+  transition: border-color var(--fv-dur) var(--fv-ease);
+}
+
+.selected {
+  border-color: var(--fv-primary);
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.titleRow > :last-child {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--fv-ink);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* The label keeps its line when it can; a long value wraps on the right instead. */
+.line dt {
+  flex: 0 0 auto;
+  max-width: calc(100% - 60px);
+  min-width: 0;
+  color: var(--fv-ink-2);
+}
+
+.line dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 0;
+  gap: 8px;
+  min-width: 48px;
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  color: var(--fv-ink);
+}
+
+.total {
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--fv-line);
+}
+
+.total dt {
+  font-weight: 700;
+  color: var(--fv-ink);
+}
+
+.total dd {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.why {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--fv-ink-2);
+}
+
+.whyLabel {
+  font-weight: 700;
+  color: var(--fv-ink);
+}
+
+.tradeOff {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--fv-amber-ink);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

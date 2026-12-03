@@ -1,0 +1,389 @@
+/* Chat transcript, matching design screens 04 and 11. */
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 16px 8px 12px;
+}
+
+/* ---------- Dividers ---------- */
+.day,
+.newDivider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 6px;
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  color: var(--fv-ink-4);
+}
+
+.day::before,
+.day::after,
+.newDivider::before,
+.newDivider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--fv-line);
+}
+
+.day span,
+.newDivider span {
+  flex-shrink: 0;
+}
+
+.newDivider {
+  color: var(--fv-primary-ink);
+}
+
+.newDivider::before,
+.newDivider::after {
+  background: var(--fv-primary-soft);
+}
+
+/* ---------- System lines ---------- */
+.system {
+  align-self: center;
+  max-width: 88%;
+  margin: 10px 0 4px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--fv-bg-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--fv-ink-3);
+}
+
+/* ---------- A person's message ---------- */
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  border-radius: var(--fv-radius-sm);
+  transition: background-color 600ms var(--fv-ease);
+}
+
+.continued {
+  margin-top: 6px;
+}
+
+.mine {
+  justify-content: flex-end;
+}
+
+.avatarSlot {
+  display: flex;
+  flex-shrink: 0;
+  width: 32px;
+  min-height: 32px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(76%, 290px);
+}
+
+.mine .stack {
+  align-items: flex-end;
+  max-width: min(78%, 290px);
+}
+
+.author {
+  padding-left: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fv-ink-3);
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+  padding: 11px 15px;
+  border-radius: 21px;
+  background: var(--fv-card);
+  color: var(--fv-ink);
+}
+
+.mine .bubble {
+  background: var(--fv-primary);
+  color: #fff;
+}
+
+.pending {
+  opacity: 0.72;
+}
+
+.text {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A web address inside a message: underlined in the bubble's own text colour. */
+.inlineLink {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.inlineLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Under a message: status and chips ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fv-ink-3);
+}
+
+.status svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.mine .status {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.reading {
+  padding: 0 6px;
+  font-size: 12.5px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mine .chips {
+  justify-content: flex-end;
+}
+
+/* ---------- Link preview ---------- */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--fv-inset);
+  color: var(--fv-ink);
+  text-decoration: none;
+  transition: background-color var(--fv-dur-fast) var(--fv-ease);
+}
+
+a.preview:hover {
+  background: var(--fv-bg-2);
+  text-decoration: none;
+}
+
+.previewMine {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+a.previewMine:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.previewSite {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fv-ink-3);
+}
+
+.previewMine .previewSite {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.previewSite svg {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+}
+
+.previewSite span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewOpen {
+  margin-left: auto;
+}
+
+.previewTitle {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.previewPrice {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fv-green-ink);
+}
+
+.previewMine .previewPrice {
+  color: #fff;
+}
+
+.previewMeta {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--fv-ink-3);
+}
+
+.previewMine .previewMeta {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- Attachments ---------- */
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px 10px 10px;
+  border-radius: 14px;
+  background: var(--fv-inset);
+}
+
+.unreadable {
+  border: 1.5px dashed var(--fv-line-3);
+}
+
+.mine .attachment {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.attachmentIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-bg-2);
+  color: var(--fv-ink-3);
+}
+
+.attachmentIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.attachmentText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.attachmentName {
+  font-size: 14.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachmentSub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fv-ink-3);
+}
+
+.mine .attachmentSub {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- FairVoyage's messages (screen 11) ---------- */
+.aiRow {
+  display: flex;
+  margin-top: 18px;
+  border-radius: var(--fv-radius-card);
+  transition: background-color 600ms var(--fv-ease);
+}
+
+.aiCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--fv-radius-card);
+  background: var(--fv-card);
+  box-shadow: var(--fv-shadow-2);
+}
+
+.aiHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aiName {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--fv-primary-ink);
+}
+
+.aiHeader > :last-child {
+  margin-left: auto;
+}
+
+.aiText {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.aiAction {
+  margin-top: 2px;
+}
+
+/* ---------- Jump target ---------- */
+.highlighted {
+  background: var(--fv-primary-tint);
+  box-shadow: 0 0 0 6px var(--fv-primary-tint);
+}
+
+/* ---------- After the last message ---------- */
+.footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}

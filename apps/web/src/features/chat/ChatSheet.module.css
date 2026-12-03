@@ -1,0 +1,386 @@
+/* Shared by the chat's bottom sheet views (ChatSheet and its content parts). */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.paragraph {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--fv-ink-2);
+}
+
+.hintText {
+  font-size: var(--fv-text-meta);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fv-ink-3);
+}
+
+.back {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 2px;
+  height: 32px;
+  margin: -6px 0 -2px -6px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fv-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.back:hover {
+  background: var(--fv-primary-tint-2);
+}
+
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Source ---------- */
+.source {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+
+.sourceCaption,
+.sourceNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fv-text-meta);
+  font-weight: 600;
+  color: var(--fv-ink-3);
+}
+
+.sourceNote {
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-inset);
+  line-height: 1.4;
+  color: var(--fv-ink-2);
+}
+
+.sourceCaption svg,
+.sourceNote svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.sourceNote svg {
+  margin-top: 1px;
+  color: var(--fv-primary);
+}
+
+.quote {
+  align-self: stretch;
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--fv-primary-soft);
+  border-radius: 0 var(--fv-radius-sm) var(--fv-radius-sm) 0;
+  background: var(--fv-inset);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--fv-ink-2);
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  /* The negative margin keeps the words where they were ("night." not "night ."). */
+  margin: 0 -2px;
+  padding: 1px 2px;
+  border-radius: 5px;
+  background: var(--fv-primary-tint);
+  color: var(--fv-primary-ink);
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.textButton {
+  position: relative;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--fv-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.textButton::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.textButton:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Facts (label / value rows) ---------- */
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-radius: var(--fv-radius-tile);
+  background: var(--fv-inset);
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.fact + .fact {
+  border-top: 1px solid var(--fv-line);
+}
+
+.fact dt {
+  flex-shrink: 0;
+  font-size: var(--fv-text-meta);
+  font-weight: 600;
+  color: var(--fv-ink-3);
+}
+
+.fact dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--fv-ink);
+}
+
+.owner {
+  gap: 8px;
+}
+
+/* ---------- Ideas: why it's here ---------- */
+.why {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.why p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fv-ink-2);
+}
+
+.whyLabel {
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  color: var(--fv-ink-3);
+}
+
+.whyIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--fv-radius-sm);
+  background: var(--fv-primary-tint-2);
+  color: var(--fv-primary);
+}
+
+.whyIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Engine note ---------- */
+.engine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fv-ink-3);
+}
+
+.engine > svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  color: var(--fv-primary);
+}
+
+.engine > span {
+  flex: 1;
+}
+
+/* ---------- Footer button rows ---------- */
+.actions2,
+.actions3 {
+  display: grid;
+  gap: 8px;
+}
+
+.actions2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.actions3 {
+  grid-template-columns: 1.2fr 1fr 1fr;
+}
+
+/* ---------- Summary ---------- */
+.conflicts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.subheading {
+  margin-top: 4px;
+  padding-left: var(--fv-title-x);
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  color: var(--fv-ink-3);
+}
+
+.empty {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--fv-ink-3);
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.person + .person {
+  border-top: 1px solid var(--fv-line);
+}
+
+.personName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.you {
+  font-weight: 500;
+  color: var(--fv-ink-3);
+}
+
+.personChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--fv-ink-3);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend svg {
+  width: 13px;
+  height: 13px;
+}
+
+.legendDashed {
+  display: inline-block;
+  width: 18px;
+  height: 11px;
+  border: 1.5px dashed var(--fv-primary-soft);
+  border-radius: 999px;
+}
+
+/* ---------- Wish editor ---------- */
+.twoFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.controlLabel {
+  padding-left: var(--fv-title-x);
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  color: var(--fv-ink-3);
+}
+
+.hint {
+  padding-left: var(--fv-title-x);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fv-ink-3);
+}

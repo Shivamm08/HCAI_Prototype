@@ -1,0 +1,201 @@
+/*
+ * Global base styles: reset, typography, focus rings, reduced motion and a few
+ * utility classes. Component styles live next to each component as CSS modules.
+ */
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fv-font);
+  font-size: var(--fv-text-body);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--fv-ink);
+  background: var(--fv-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Lucide icons sit inline with text unless a component says otherwise. */
+svg.lucide {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--fv-primary-ink);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+::placeholder {
+  color: var(--fv-ink-3);
+  opacity: 1;
+}
+
+::selection {
+  background: var(--fv-primary-tint);
+}
+
+/* ---------- Focus (visible for keyboard users only) ---------- */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--fv-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Type scale helpers (SPEC section 4) ---------- */
+.fv-title-page {
+  font-size: var(--fv-text-page);
+  font-weight: 800;
+  letter-spacing: var(--fv-tracking-title);
+  line-height: 1.12;
+}
+
+.fv-title-section {
+  font-size: var(--fv-text-section);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.fv-title-card {
+  font-size: var(--fv-text-card);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fv-body {
+  font-size: var(--fv-text-body);
+  font-weight: 500;
+}
+
+.fv-meta {
+  font-size: var(--fv-text-meta);
+  font-weight: 500;
+  color: var(--fv-ink-3);
+}
+
+.fv-label {
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--fv-tracking-label);
+  color: var(--fv-ink-3);
+}
+
+/* ---------- Utilities ---------- */
+.fv-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.fv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fv-gap-3);
+}
+
+.fv-row {
+  display: flex;
+  align-items: center;
+  gap: var(--fv-gap-2);
+}
+
+.fv-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fv-gap-2);
+}
+
+.fv-num {
+  font-variant-numeric: tabular-nums;
+}

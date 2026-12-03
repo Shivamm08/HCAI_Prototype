@@ -1,0 +1,227 @@
+/* ---------- sync status ---------- */
+
+.sync {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon title button'
+    'icon subs subs';
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 12px 12px 12px 14px;
+}
+
+.syncIcon {
+  grid-area: icon;
+  align-self: start;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--fv-green-tint);
+  color: var(--fv-green-ink);
+}
+
+.syncIcon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.syncIconOff {
+  background: var(--fv-bg-2);
+  color: var(--fv-ink-3);
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.syncTitle {
+  grid-area: title;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--fv-ink);
+}
+
+.syncSubs {
+  grid-area: subs;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.syncSub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 5px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--fv-ink-3);
+}
+
+.syncSub a {
+  font-weight: 700;
+  color: var(--fv-primary-ink);
+}
+
+.syncSubIcon {
+  width: 14px;
+  height: 14px;
+}
+
+.syncButton {
+  grid-area: button;
+}
+
+/* ---------- toolbar and filters ---------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.groupBy {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Filter chips scroll sideways, edge to edge. */
+.filters {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  margin: -4px calc(-1 * var(--fv-page-x));
+  padding: 4px var(--fv-page-x);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: var(--fv-page-x);
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filters > * {
+  flex-shrink: 0;
+}
+
+.count {
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.newDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------- groups ---------- */
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.groupList[hidden] {
+  display: none;
+}
+
+.area {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  padding: 0 var(--fv-title-x);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--fv-ink-2);
+}
+
+.area svg {
+  width: 15px;
+  height: 15px;
+  color: var(--fv-ink-3);
+}
+
+.droppedToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 var(--fv-title-x);
+  border: 0;
+  border-radius: var(--fv-radius-sm);
+  background: none;
+  color: var(--fv-ink-3);
+  font: inherit;
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.droppedToggle:hover {
+  color: var(--fv-ink-2);
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--fv-dur) var(--fv-ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- add idea sheet ---------- */
+
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.addHint {
+  padding: 0 var(--fv-title-x);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fv-ink-3);
+}
+
+/* The field sits on the white sheet: a filled background keeps it visible. */
+.addForm div:has(> input) {
+  background: var(--fv-bg-2);
+}

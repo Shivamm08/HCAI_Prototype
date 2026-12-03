@@ -1,0 +1,111 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mode {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--fv-primary-tint-2);
+}
+
+.modeLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modeIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--fv-card);
+  color: var(--fv-primary);
+}
+
+.modeIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.modeText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.modeLabel {
+  font-size: var(--fv-text-label);
+  font-weight: 700;
+  letter-spacing: var(--fv-tracking-label);
+  text-transform: uppercase;
+  color: var(--fv-primary-ink);
+}
+
+.modeName {
+  font-size: var(--fv-text-card);
+  font-weight: 700;
+}
+
+.privacy {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--fv-ink-2);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--fv-ink-2);
+}
+
+.list li::marker {
+  color: var(--fv-primary-soft);
+}
+
+.badges {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.badgeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badgeRow > :first-child {
+  width: 112px;
+  justify-content: center;
+}
+
+.badgeHint {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--fv-ink-2);
+}
+
+.marker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--fv-title-x);
+  font-size: 14px;
+  color: var(--fv-ink-3);
+}
