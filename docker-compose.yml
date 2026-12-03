@@ -1,0 +1,24 @@
+# docker compose up --build  ->  http://localhost:8080
+name: fairvoyage
+
+services:
+  fairvoyage:
+    build: .
+    image: fairvoyage:latest
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AI_MODE: ${AI_MODE:-demo}
+      DATA_DIR: /data
+      # The container always listens on 8080 to match the port mapping above,
+      # even if a local .env sets another PORT for development.
+      PORT: "8080"
+    volumes:
+      - fairvoyage-data:/data
+    restart: unless-stopped
+
+volumes:
+  fairvoyage-data:
