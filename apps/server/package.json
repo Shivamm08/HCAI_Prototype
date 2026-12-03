@@ -1,0 +1,31 @@
+{
+  "name": "@fairvoyage/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FairVoyage API, WebSocket sync and organizer pipeline.",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/index.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "express": "^4.22.3",
+    "ws": "^8.18.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@fairvoyage/shared": "*",
+    "@types/express": "^4.17.25",
+    "@types/node": "^22.20.7",
+    "@types/ws": "^8.18.1",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "vitest": "^3.2.7"
+  }
+}
