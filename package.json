@@ -1,0 +1,26 @@
+{
+  "name": "fairvoyage",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FairVoyage: from a messy group chat to a fair trip plan that everyone has agreed to.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names server,web --prefix-colors blue,magenta \"npm run dev -w @fairvoyage/server\" \"npm run dev -w @fairvoyage/web\"",
+    "dev:server": "npm run dev -w @fairvoyage/server",
+    "dev:web": "npm run dev -w @fairvoyage/web",
+    "build": "npm run build -w @fairvoyage/web && npm run build -w @fairvoyage/server",
+    "start": "node apps/server/dist/index.js",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test -w @fairvoyage/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "typescript": "^5.9.3"
+  }
+}

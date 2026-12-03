@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local data snapshots (DATA_DIR)
+data/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+
+# Test and browser-check output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Build-process notes (not part of the project)
+docs/agent-notes/
+
+# Local Python environment for the browser scripts, and their output
+.venv/
+e2e-output/
+__pycache__/
+*.pyc
