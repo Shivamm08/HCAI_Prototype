@@ -77,156 +77,45 @@
 .kind-activity { background: var(--fv-member-violet-bg); color: var(--fv-member-violet-ink); }
 .kind-free { background: var(--fv-member-teal-bg); color: var(--fv-member-teal-ink); }
 
-/* ---------- fairness ---------- */
+/* ---------- per-person trade-offs ---------- */
 
 .fairnessSection {
   display: flex;
   flex-direction: column;
-  gap: var(--fv-gap-4);
+  gap: var(--fv-gap-2);
 }
 
-.ringRow {
-  display: flex;
-  align-items: center;
-  gap: var(--fv-gap-5);
-  padding-inline: var(--fv-title-x);
-}
-
-.ringText {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-}
-
-.lowest {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  border-radius: var(--fv-radius-chip);
-  background: var(--fv-amber-tint);
-  color: var(--fv-amber-ink);
-  font-size: var(--fv-text-meta);
-  font-weight: 700;
-}
-
-.textButton {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 0;
-  border: 0;
-  background: none;
-  color: var(--fv-primary-ink);
-  font: inherit;
-  font-size: var(--fv-text-body-sm);
-  font-weight: 700;
-  cursor: pointer;
-  text-align: left;
-}
-
-.textButton svg {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-
-.textButton::after {
-  content: '';
-  position: absolute;
-  inset: -6px -4px;
-}
-
-.textButton:hover {
-  text-decoration: underline;
+.memberRow {
+  padding: 12px var(--fv-gap-4);
 }
 
 .memberRow + .memberRow {
   border-top: 1px solid var(--fv-line);
   margin-inline: var(--fv-gap-4);
-}
-
-.memberRow + .memberRow .memberButton {
   padding-inline: 0;
 }
 
-.memberRow + .memberRow .memberDetail {
-  padding-inline: 52px 0;
-}
-
-.memberButton {
+.memberHead {
   display: flex;
   align-items: center;
   gap: var(--fv-gap-3);
-  width: 100%;
-  min-height: 64px;
-  padding: 10px var(--fv-gap-4);
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--fv-ink);
-  text-align: left;
-  cursor: pointer;
-  border-radius: var(--fv-radius-card);
 }
 
-/* A fixed name column keeps the fairness bars lined up ("Alex (you)" fits). */
 .memberName {
-  flex: 0 0 5.5em;
+  flex: 1;
   min-width: 0;
   font-size: var(--fv-text-body);
-  font-weight: 600;
+  font-weight: 700;
   overflow-wrap: anywhere;
-}
-
-.bar {
-  flex: 1 1 60px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--fv-bg-2);
-  overflow: hidden;
-  min-width: 40px;
-}
-
-.bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--fv-green-soft);
-}
-
-.score {
-  min-width: 44px;
-  text-align: right;
-  font-size: var(--fv-text-body);
-  font-weight: 800;
-}
-
-.chevron {
-  width: 18px;
-  height: 18px;
-  color: var(--fv-ink-4);
-  transition: transform var(--fv-dur-fast) var(--fv-ease);
-  flex-shrink: 0;
-}
-
-.chevronOpen {
-  transform: rotate(180deg);
 }
 
 .memberDetail {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 0 var(--fv-gap-4) var(--fv-gap-3) 68px;
+  padding: 6px 0 0 48px;
   font-size: var(--fv-text-body-sm);
   line-height: 1.4;
-}
-
-.memberDetail[hidden] {
-  display: none;
 }
 
 .gets,
@@ -265,147 +154,6 @@
 
 .reason {
   color: var(--fv-ink-3);
-}
-
-/* "How is this calculated?" */
-
-.method {
-  font-size: var(--fv-text-body-sm);
-  line-height: 1.5;
-  color: var(--fv-ink-2);
-}
-
-.legend {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 12px;
-  margin: var(--fv-gap-3) 0 var(--fv-gap-2);
-  padding: var(--fv-gap-3);
-  list-style: none;
-  border-radius: var(--fv-radius-tile);
-  background: var(--fv-inset);
-  font-size: var(--fv-text-meta);
-  font-weight: 600;
-  color: var(--fv-ink-2);
-}
-
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.resultIcon,
-.hardIcon {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.resultIcon svg,
-.hardIcon svg {
-  width: 14px;
-  height: 14px;
-}
-
-.result-met { background: var(--fv-green-tint); color: var(--fv-green-ink); }
-.result-partly { background: var(--fv-amber-tint); color: var(--fv-amber-ink); }
-.result-unmet { background: var(--fv-rose-tint); color: var(--fv-rose-ink); }
-.hardIcon { background: var(--fv-amber-tint); color: var(--fv-amber-ink); }
-
-.howMember {
-  margin-top: var(--fv-gap-4);
-  padding-top: var(--fv-gap-3);
-  border-top: 1px solid var(--fv-line);
-}
-
-.howHead {
-  display: flex;
-  align-items: center;
-  gap: var(--fv-gap-2);
-}
-
-.howName {
-  flex: 1;
-  margin: 0;
-  font-size: var(--fv-text-card);
-  font-weight: 700;
-}
-
-.howList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: var(--fv-gap-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.howList li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--fv-gap-2);
-}
-
-.howText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.howLabel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fv-text-body-sm);
-  font-weight: 600;
-}
-
-.howMeta {
-  font-size: var(--fv-text-meta);
-  color: var(--fv-ink-3);
-}
-
-.hardTag,
-.pickTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 8px;
-  border-radius: var(--fv-radius-chip);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.hardTag {
-  background: var(--fv-amber-tint);
-  color: var(--fv-amber-ink);
-}
-
-.pickTag {
-  background: var(--fv-primary-tint-2);
-  color: var(--fv-primary-ink);
-}
-
-.hardTag svg,
-.pickTag svg {
-  width: 12px;
-  height: 12px;
-}
-
-.howTotal {
-  margin-top: var(--fv-gap-4);
-  padding: var(--fv-gap-3);
-  border-radius: var(--fv-radius-tile);
-  background: var(--fv-primary-tint-2);
-  font-size: var(--fv-text-body-sm);
-  line-height: 1.5;
-  color: var(--fv-ink-2);
 }
 
 /* ---------- itinerary ---------- */
@@ -604,50 +352,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 4px;
-}
-
-/* booking task */
-
-.booking {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fv-gap-2);
-  margin-top: var(--fv-gap-2);
-  padding: var(--fv-gap-3);
-  border-radius: var(--fv-radius-tile);
-  background: var(--fv-inset);
-  border: 1px solid var(--fv-line);
-}
-
-.bookingHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--fv-gap-2);
-  flex-wrap: wrap;
-}
-
-.bookingTitle {
-  font-size: var(--fv-text-body-sm);
-  font-weight: 700;
-}
-
-.linkForm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fv-gap-2);
-}
-
-.linkActions,
-.linkRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--fv-gap-2);
-}
-
-.linkRow {
-  justify-content: space-between;
 }
 
 /* ---------- approvals ---------- */
@@ -894,25 +598,6 @@ li + li > .versionRow {
   gap: var(--fv-gap-2);
 }
 
-.deltaScore {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.deltaScore svg {
-  width: 22px;
-  height: 22px;
-}
-
-.deltaBefore {
-  color: var(--fv-ink-4);
-}
-
 .deltaChips {
   display: flex;
   flex-wrap: wrap;
@@ -1042,21 +727,6 @@ li + li > .versionRow {
   color: var(--fv-ink-2);
 }
 
-.bookingSummary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-inline: var(--fv-title-x);
-  font-size: var(--fv-text-meta);
-  color: var(--fv-ink-3);
-}
-
-.bookingSummary svg {
-  width: 16px;
-  height: 16px;
-  color: var(--fv-green);
-}
-
 .reopenCard {
   display: flex;
   flex-direction: column;
@@ -1065,7 +735,6 @@ li + li > .versionRow {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chevron,
   .dayTile {
     transition: none;
   }

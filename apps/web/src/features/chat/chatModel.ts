@@ -63,12 +63,12 @@ export function currentPlanOf(bundle: Pick<TripBundle, 'plans' | 'currentPlanVer
   return bundle.plans.find((plan) => plan.version === bundle.currentPlanVersion);
 }
 
-/** "No plan yet", "Plan v1 draft", "Plan v2 · vote open", "Plan v2 · 91% fair". */
+/** "No plan yet", "Plan v1 draft", "Plan v2 · vote open", "Plan v2 · agreed". */
 export function planStatusText(plan: PlanVersion | undefined): string {
   if (!plan) return 'No plan yet';
   if (plan.status === 'draft') return `Plan v${plan.version} draft`;
   if (plan.status === 'voting') return `Plan v${plan.version} · vote open`;
-  return `Plan v${plan.version} · ${plan.fairness.group}% fair`;
+  return `Plan v${plan.version} · agreed`;
 }
 
 /** Text of the pinned trip banner: "6 wishes · 2 to sort out · No plan yet". */

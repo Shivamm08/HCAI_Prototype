@@ -378,8 +378,7 @@ export function upsertIdeaFromCandidate(
   if (duplicate) return { idea: duplicate, created: false };
   const deleted = store.requireTripState(tripId).deletedIdeaKeys;
   if (ideaKeys({ ...candidate, messageId: context.messageId }).some((key) => deleted.includes(key))) return undefined;
-  const message = context.messageId ? store.getMessage(tripId, context.messageId) : undefined;
-  const sourceKind = context.sourceKind ?? (message?.source === 'import' ? 'import' : 'chat');
+  const sourceKind = context.sourceKind ?? 'chat';
   return { idea: createIdea(tripId, candidate, { ...context, sourceKind, quote: candidate.quote }), created: true };
 }
 

@@ -63,25 +63,6 @@
   padding-left: 0;
 }
 
-.importPill {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  gap: 8px;
-  margin-top: 4px;
-  padding: 8px 14px;
-  border-radius: var(--fv-radius-chip);
-  background: var(--fv-green-tint);
-  color: var(--fv-green-ink);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.importPill svg {
-  width: 16px;
-  height: 16px;
-}
-
 .options {
   display: flex;
   flex-direction: column;

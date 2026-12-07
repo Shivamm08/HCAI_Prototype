@@ -209,7 +209,7 @@ async function organizeOne(tripId: ID, messageId: ID): Promise<OrganizeOutcome> 
     outcome.engine = result.engine;
     outcome.usedFallback = usedFallback;
 
-    const sourceKind: SourceRef['kind'] = message.source === 'import' ? 'import' : 'chat';
+    const sourceKind: SourceRef['kind'] = 'chat';
     const author = store.memberName(message.authorId);
     // A wish and an idea may share a label ("Sushi lunch at Tsukiji"): both chips stay,
     // and the chat tells them apart by icon.

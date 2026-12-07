@@ -15,7 +15,7 @@ export function seedMembers(): Member[] {
   ];
 }
 
-const allowEverything = (): Profile['permissions'] => ({ chat: true, calendar: true, bookingMaps: true, aiProcessing: true });
+const allowEverything = (): Profile['permissions'] => ({ chat: true, aiProcessing: true });
 
 export function seedProfiles(): Record<MemberId, Profile> {
   const profiles: Profile[] = [

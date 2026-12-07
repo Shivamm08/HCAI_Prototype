@@ -1,8 +1,7 @@
 // One bottom sheet for the chat, with several views: a wish chip (Confirm / Edit /
-// Dismiss for its owner), an idea chip, a change-request chip, "What FairVoyage
-// picked up" and the "voice input isn't supported" notice.
+// Dismiss for its owner), an idea chip, a change-request chip and "What FairVoyage picked up".
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeftRight, ChevronLeft, FileDiff, Keyboard, MicOff, Sparkles } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, FileDiff, Sparkles } from 'lucide-react';
 import {
   IDEA_CATEGORY_INFO,
   WISH_TYPE_INFO,
@@ -28,8 +27,7 @@ export type ChatSheetView =
   | { type: 'wish'; wishId: string; fromSummary?: boolean }
   | { type: 'idea'; ideaId: string }
   | { type: 'plan'; planId: string; messageId: string }
-  | { type: 'summary' }
-  | { type: 'voice' };
+  | { type: 'summary' };
 
 export interface ChatSheetProps {
   view: ChatSheetView | null;
@@ -38,8 +36,6 @@ export interface ChatSheetProps {
   onView: (view: ChatSheetView) => void;
   /** Closes the sheet and scrolls the chat to a message. */
   onShowMessage: (messageId: string) => void;
-  /** Closes the voice sheet and puts the cursor in the message field. */
-  onTypeInstead: () => void;
 }
 
 interface SheetParts {
@@ -72,7 +68,7 @@ function revertPatch(before: Wish, patch: WishPatch): WishPatch {
   return revert;
 }
 
-export function ChatSheet({ view, onClose, onView, onShowMessage, onTypeInstead }: ChatSheetProps) {
+export function ChatSheet({ view, onClose, onView, onShowMessage }: ChatSheetProps) {
   const { tripId, bundle, memberById, nameOf } = useTripContext();
   const { personaId } = usePersona();
   const toast = useToast();
@@ -336,29 +332,6 @@ export function ChatSheet({ view, onClose, onView, onShowMessage, onTypeInstead 
     };
   }
 
-  function voiceParts(): SheetParts {
-    return {
-      title: "Voice input isn't supported in this browser",
-      description: 'Type instead.',
-      icon: <MicOff />,
-      iconTone: 'neutral',
-      body: (
-        <div className={styles.content}>
-          <p className={styles.paragraph}>
-            Voice input uses the browser's own speech recognition, which Chrome, Edge and Safari offer. Your words become text in the message field, so you can
-            fix them before sending.
-          </p>
-          <p className={styles.hintText}>FairVoyage never records or keeps audio. Nothing is sent until you tap Send.</p>
-        </div>
-      ),
-      footer: (
-        <Button block icon={<Keyboard />} onClick={onTypeInstead}>
-          Type instead
-        </Button>
-      ),
-    };
-  }
-
   function missingParts(): SheetParts {
     return {
       title: 'No longer in this trip',
@@ -374,9 +347,7 @@ export function ChatSheet({ view, onClose, onView, onShowMessage, onTypeInstead 
         ? ideaParts(shown.ideaId)
         : shown.type === 'plan'
           ? planParts(shown.planId, shown.messageId)
-          : shown.type === 'summary'
-            ? summaryParts()
-            : voiceParts();
+          : summaryParts();
 
   return (
     <Sheet

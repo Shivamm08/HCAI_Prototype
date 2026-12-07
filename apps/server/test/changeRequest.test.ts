@@ -66,17 +66,17 @@ describe('changeRequest.draftNextVersion: Ken eases Friday (SPEC 7.6)', () => {
     expect(store.requirePlan('japan', 1).approvals.ken).toBe('changeRequested');
   });
 
-  it('produces a diff with badges, a note on what was dropped and fairness deltas', () => {
+  it('produces a diff with badges, a note on what was dropped and updated per-member trade-offs', () => {
     const v1 = sharedJapanV1();
     const v2 = draftNextVersion('japan', v1, { by: 'ken', text: KEN });
     const diff = diffPlans(v1, v2);
     expect(diff.days.map((day) => day.change)).toEqual(['Same', 'Same', 'Same', 'Same', 'Eased', 'Moved']);
     expect(diff.notes).toEqual(['Kiyomizu-dera is dropped to free up Saturday.']);
-    expect(diff.fairnessDelta.group).toBeGreaterThanOrEqual(1);
-    expect(diff.fairnessDelta.perMember.ken).toBeGreaterThan(0);
-    expect(diff.fairnessDelta.perMember.sarah).toBeLessThan(0);
-    expect(diff.fairnessDelta.perMember.alex).toBe(0);
-    expect(diff.fairnessDelta.perMember.mia).toBe(0);
+    expect('fairnessDelta' in diff).toBe(false);
+    expect(v1.fairness.perMember.ken!.givesUp.map((entry) => entry.label)).toContain('Easy transit');
+    expect(v2.fairness.perMember.ken!.gets).toContain('Easy transit');
+    expect(v2.fairness.perMember.alex).toEqual(v1.fairness.perMember.alex);
+    expect(v2.fairness.perMember.mia).toEqual(v1.fairness.perMember.mia);
   });
 
   it('refuses locked days, unclear requests and must-do-only days', () => {

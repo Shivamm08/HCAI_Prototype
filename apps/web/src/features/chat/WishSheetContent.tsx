@@ -44,7 +44,7 @@ export function WishDetails({ wish, owner, isOwner, message, messageAuthorName, 
   const value = wishValueText(wish);
   return (
     <div className={styles.content}>
-      <SourceQuote source={wish.source} message={message} authorName={wish.source.kind === 'chat' || wish.source.kind === 'import' ? messageAuthorName : ownerName} onShowMessage={onShowMessage} />
+      <SourceQuote source={wish.source} message={message} authorName={wish.source.kind === 'chat' ? messageAuthorName : ownerName} onShowMessage={onShowMessage} />
 
       <dl className={styles.facts}>
         <div className={styles.fact}>
@@ -101,7 +101,7 @@ export function WishDetails({ wish, owner, isOwner, message, messageAuthorName, 
         <Notice tone="neutral">Waiting for {ownerName} to confirm. Only {ownerName} can confirm, edit or dismiss it.</Notice>
       ) : null}
       {wish.status === 'dismissed' ? <Notice tone="neutral">{isOwner ? 'You' : ownerName} dismissed this. It doesn't count for conflicts or the plan.</Notice> : null}
-      {wish.source.kind === 'chat' || wish.source.kind === 'import' ? <EngineNote engine={wish.source.engine} /> : null}
+      {wish.source.kind === 'chat' ? <EngineNote engine={wish.source.engine} /> : null}
     </div>
   );
 }

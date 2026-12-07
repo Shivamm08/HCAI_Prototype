@@ -28,8 +28,6 @@ export function createApp(options: AppOptions = {}): Express {
   app.use(securityHeaders);
   app.use('/api', rejectCrossSiteWrites);
 
-  // Imports may be up to 2 MB; everything else up to 1 MB.
-  app.use('/api/trips/import', express.json({ limit: '2mb' }));
   app.use('/api', express.json({ limit: '1mb' }));
   app.use('/api', personaMiddleware);
 

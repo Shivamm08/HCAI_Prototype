@@ -47,11 +47,9 @@ describe('plan.draft: the Japan plan with both #1 suggestions accepted (SPEC 7.5
     expect(thursday).toEqual(expect.arrayContaining(['Shinkansen to Kyoto', 'Nishiki Market', 'Shojin ryori dinner']));
   });
 
-  it('scores about 85–92% and names the lowest member', () => {
+  it('lists qualitative Gets / Gives up per member without numeric scores', () => {
     const { fairness } = draft(store.requireTripState('japan'));
-    expect(fairness.group).toBeGreaterThanOrEqual(85);
-    expect(fairness.group).toBeLessThanOrEqual(92);
-    expect(fairness.lowest.memberId).toBe('ken');
+    expect(fairness.perMember.alex!.gets).toContain('$150/night max');
     expect(fairness.perMember.ken!.givesUp[0]!.reason).toMatch(/Friday is a long day/);
     expect(fairness.breaksHardLimit).toEqual([]);
   });
@@ -64,7 +62,7 @@ describe('plan.draft: the Japan plan with both #1 suggestions accepted (SPEC 7.5
       ['Tokyo hotel', '3 nights · $125/night'],
       ['Mid-range ryokan, Kyoto', '2 nights · $175/night'],
     ]);
-    expect(stays.every((item) => item.solvedBy?.includes('c-budget-ryokan') && item.booking?.status === 'todo')).toBe(true);
+    expect(stays.every((item) => item.solvedBy?.includes('c-budget-ryokan') && !('booking' in item))).toBe(true);
     const nara = items.find((item) => item.title.startsWith('Nara deer park'))!;
     expect(nara.solvedBy).toEqual(['c-pace-nara']);
     expect(nara.city).toBe('Nara');
@@ -121,7 +119,7 @@ describe('plan versions over the API (SPEC 3.7)', () => {
     const shared = await server.request<PlanVersion>('POST', '/api/trips/japan/plans/1/share');
     expect(shared.body.status).toBe('voting');
     const message = (await bundle('japan')).messages.at(-1)!;
-    expect(message.text).toBe(`Alex shared Plan v1 · Balanced Split-Stay · ${v1.fairness.group}% fair`);
+    expect(message.text).toBe('Alex shared Plan v1 · Balanced Split-Stay');
     expect(message.action).toEqual({ label: 'Open plan', to: '/trips/japan/plan' });
     expect((await bundle('japan')).trip.stage).toBe('voting');
 
@@ -171,27 +169,10 @@ describe('plan versions over the API (SPEC 3.7)', () => {
     expect(withdrawn.body.approvals.alex).toBe('pending');
   });
 
-  it('keeps booking tasks on stays and transit, and reopens a final plan as a new draft', async () => {
-    const v1 = createDraft('japan', 'alex');
+  it('reopens a final plan as a new draft', async () => {
+    createDraft('japan', 'alex');
     sharePlan('japan', 1, 'alex');
     for (const member of ['alex', 'sarah', 'ken', 'mia']) respond('japan', 1, member, 'approved');
-    const ryokan = v1.days.flatMap((day) => day.items).find((item) => item.title.startsWith('Mid-range ryokan'))!;
-    const booked = await server.request<PlanVersion>('PATCH', `/api/trips/japan/plans/1/items/${ryokan.id}/booking`, {
-      body: { assigneeId: 'sarah', status: 'booked', confirmationUrl: 'https://www.booking.com/confirmation/123' },
-    });
-    expect(booked.status).toBe(200);
-    expect(booked.body.days.flatMap((day) => day.items).find((item) => item.id === ryokan.id)!.booking).toEqual({
-      assigneeId: 'sarah',
-      status: 'booked',
-      confirmationUrl: 'https://www.booking.com/confirmation/123',
-    });
-    const sight = v1.days[1]!.items.find((item) => item.kind === 'sight')!;
-    const notBookable = await server.request<{ code: string }>('PATCH', `/api/trips/japan/plans/1/items/${sight.id}/booking`, { body: { status: 'booked' } });
-    expect(notBookable.body.code).toBe('not_bookable');
-    const stranger = await server.request<{ code: string }>('PATCH', `/api/trips/japan/plans/1/items/${ryokan.id}/booking`, { body: { assigneeId: 'tom' } });
-    expect(stranger.status).toBe(400);
-    const badLink = await server.request('PATCH', `/api/trips/japan/plans/1/items/${ryokan.id}/booking`, { body: { confirmationUrl: 'javascript:alert(1)' } });
-    expect(badLink.status).toBe(400);
 
     const reopened = await server.request<PlanVersion>('POST', '/api/trips/japan/plans/1/restore');
     expect(reopened.body).toMatchObject({ version: 2, status: 'draft', basedOn: 1 });

@@ -10,7 +10,6 @@ export { Chip, type ChipProps, type ChipVariant } from './Chip';
 export { CountBadge, Dot, type CountBadgeProps, type DotProps, type DotTone } from './Dot';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ExternalLinkButton, isSafeExternalUrl, type ExternalLinkButtonProps } from './ExternalLinkButton';
-export { FairnessRing, type FairnessRingProps } from './FairnessRing';
 export {
   SearchField,
   SelectField,

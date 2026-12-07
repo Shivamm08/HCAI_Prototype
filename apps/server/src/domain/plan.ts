@@ -1,5 +1,4 @@
-// See SPEC 7.5 and 3.7. Deterministic plan drafting, plan versions,
-// approvals (with deal-breaker protection), bookings and version diffs.
+// Deterministic plan drafting, plan versions, approvals (with deal-breaker protection) and version diffs.
 import {
   addDays,
   daysBetween,
@@ -8,7 +7,6 @@ import {
   isoDateRange,
   weekdayLong,
   type ApprovalResponse,
-  type BookingPatch,
   type Currency,
   type DiffChange,
   type ExternalLink,
@@ -41,6 +39,7 @@ import {
   fold,
   keywordsOf,
   mentionsAll,
+  picksFor,
   plansOn,
   score,
   shortName,
@@ -551,7 +550,6 @@ function stayItem(ctx: DraftContext, block: StayBlock, nights: number, time: str
     ...(idea ? { ideaId: idea.id } : {}),
     ...(ctx.frame.solvedBy.length > 0 ? { solvedBy: [...ctx.frame.solvedBy] } : {}),
     ...(nightly !== undefined ? { price: { value: { amount: nightly, currency: ctx.currency, per: 'night' as const }, status: priceStatus } } : {}),
-    booking: { status: 'todo' },
     source: ctx.frame.solvedBy.length > 0 ? 'resolution' : idea ? 'idea' : 'template',
     ...extra,
   };
@@ -575,7 +573,6 @@ function hostelItem(ctx: DraftContext, city: string, nights: number, time: strin
     ...(idea ? { ideaId: idea.id } : {}),
     participants: [...memberIds],
     ...(nightly !== undefined ? { price: { value: { amount: nightly, currency: ctx.currency, per: 'night' as const }, status: ideaPrice !== undefined ? idea!.price.status : 'estimated' } } : {}),
-    booking: { status: 'todo', ...(memberIds.length === 1 ? { assigneeId: memberIds[0]! } : {}) },
     source: idea ? 'idea' : 'template',
   };
 }
@@ -631,7 +628,7 @@ function buildSkeleton(ctx: DraftContext, dates: string[]): void {
     const items: PlanItem[] = [];
 
     if (isFirst) {
-      items.push(blank('transit', `Arrive in ${city}`, { time: TIME.arrive, sub: 'Fly in and check in', links: [mapsLink(`${city} airport`)], booking: { status: 'todo' } }));
+      items.push(blank('transit', `Arrive in ${city}`, { time: TIME.arrive, sub: 'Fly in and check in', links: [mapsLink(`${city} airport`)] }));
     }
     if (cityChange) {
       const transport = ctx.state.ideas.find(
@@ -654,7 +651,6 @@ function buildSkeleton(ctx: DraftContext, dates: string[]): void {
         links: transport?.links.length ? structuredClone(transport.links) : route ? structuredClone(route.links) : [mapsLink(`${previous!.city} to ${block!.city}`)],
         ...(transport ? { ideaId: transport.id } : {}),
         ...(transport?.price.value ? { price: structuredClone(transport.price) } : estimatedPrice(route?.price?.amount, route?.price?.currency, ctx, 'one-way')),
-        booking: { status: 'todo' },
         source: transport ? 'idea' : 'template',
       });
       ctx.usedIdeas.add(transport?.id ?? '');
@@ -669,14 +665,14 @@ function buildSkeleton(ctx: DraftContext, dates: string[]): void {
       for (const separate of frame.separate.filter((stay) => fold(stay.city) === fold(block.city))) {
         items.push(
           stayItem(ctx, separate, separate.nights, time, {
-            ...(separate.memberId ? { participants: [separate.memberId], booking: { status: 'todo', assigneeId: separate.memberId } } : {}),
+            ...(separate.memberId ? { participants: [separate.memberId] } : {}),
           }),
         );
         if (separate.ideaId) ctx.usedIdeas.add(separate.ideaId);
       }
     }
     if (isLast) {
-      items.push(blank('transit', 'Fly home', { time: TIME.flyHome, sub: `Check out in ${city} and travel to the airport`, links: [mapsLink(`airports near ${city}`)], booking: { status: 'todo' } }));
+      items.push(blank('transit', 'Fly home', { time: TIME.flyHome, sub: `Check out in ${city} and travel to the airport`, links: [mapsLink(`airports near ${city}`)] }));
     }
     const capacity = role === 'travel' ? 0 : role === 'full' ? ctx.maxPerDay : 1;
     return { day: { date, city, title: '', locked: false, items }, role, capacity };
@@ -880,11 +876,27 @@ function placeFood(ctx: DraftContext): void {
 
 const PLAN_ITEM_KINDS_WITH_AREA: ReadonlySet<PlanItem['kind']> = new Set(['sight', 'activity', 'food']);
 
-/** Provisional member scores of the plan so far (who gets least right now?). */
-function provisionalScores(ctx: DraftContext): Record<MemberId, number> {
+/** Internal ordering key: members with more unmet/partly-met wishes get template sights first. */
+function provisionalFulfilment(ctx: DraftContext): Record<MemberId, number> {
   applyAvailability(ctx);
-  const fairness = score({ days: ctx.days.map((entry) => entry.day) }, ctx.state);
-  return Object.fromEntries(Object.entries(fairness.perMember).map(([id, member]) => [id, member.score]));
+  const days = ctx.days.map((entry) => entry.day);
+  const fairness = score({ days }, ctx.state);
+  const result: Record<MemberId, number> = {};
+  for (const [id, member] of Object.entries(fairness.perMember)) {
+    let metWeight = 0;
+    let totalWeight = 0;
+    for (const entry of member.wishResults) {
+      const wish = ctx.state.wishes.find((w) => w.id === entry.wishId);
+      const weight = wish?.strength === 'hard' ? 2 : 1;
+      totalWeight += weight;
+      metWeight += weight * (entry.result === 'met' ? 1 : entry.result === 'partly' ? 0.5 : 0);
+    }
+    const picks = picksFor(days, id).length;
+    metWeight += picks;
+    totalWeight += picks;
+    result[id] = totalWeight === 0 ? 1 : metWeight / totalWeight;
+  }
+  return result;
 }
 
 /** Words of confirmed must-do and "other" wishes the plan does not meet yet ("beach"). */
@@ -910,10 +922,10 @@ function chooseSight(ctx: DraftContext, entry: DraftDay, pool: { sight: Template
   const words = unmetWishWords(ctx, entry.day.date);
   const forWish = pool.find(({ sight }) => words.some((word) => sight.tags.includes(word) || mentionsAll(sight.title, [word])));
   if (forWish) return forWish;
-  const scores = provisionalScores(ctx);
+  const ratios = provisionalFulfilment(ctx);
   const ranking = membersOn(ctx, entry.day.date)
-    .map((memberId, order) => ({ memberId, order, score: scores[memberId] ?? 100 }))
-    .sort((a, b) => a.score - b.score || a.order - b.order);
+    .map((memberId, order) => ({ memberId, order, ratio: ratios[memberId] ?? 1 }))
+    .sort((a, b) => a.ratio - b.ratio || a.order - b.order);
   for (const { memberId } of ranking) {
     const interests = interestsOf(memberId);
     for (const candidate of pool) {
@@ -992,7 +1004,6 @@ function applyAvailability(ctx: DraftContext): void {
         sub: `Can travel from ${formatDate(range.from)}`,
         participants: [memberId],
         links: [mapsLink(`${joinDay.day.city} airport`)],
-        booking: { status: 'todo', assigneeId: memberId },
       }));
       // A bed for the nights left in the stay the group already checked into.
       const index = ctx.days.indexOf(joinDay);
@@ -1001,7 +1012,7 @@ function applyAvailability(ctx: DraftContext): void {
       if (block && startedEarlier) {
         const nightsLeft = ctx.nightBlocks.slice(index).findIndex((candidate) => candidate !== block);
         const count = nightsLeft === -1 ? ctx.nightBlocks.length - index : nightsLeft;
-        joinDay.day.items.push(stayItem(ctx, block, count, TIME.checkInAfterTravel, { participants: [memberId], booking: { status: 'todo', assigneeId: memberId } }));
+        joinDay.day.items.push(stayItem(ctx, block, count, TIME.checkInAfterTravel, { participants: [memberId] }));
       }
     }
     const leaveDay = days.find((entry) => entry.day.date === range.to);
@@ -1012,7 +1023,6 @@ function applyAvailability(ctx: DraftContext): void {
         sub: `Can travel until ${formatDate(range.to)}`,
         participants: [memberId],
         links: [mapsLink(`${leaveDay.day.city} airport`)],
-        booking: { status: 'todo', assigneeId: memberId },
       }));
     }
   }
@@ -1225,7 +1235,7 @@ export function sharePlan(tripId: ID, version: number, actorId: MemberId): PlanV
   store.markDirty();
   const name = store.memberName(actorId);
   recordActivity(tripId, 'plan', `${name} shared Plan v${version}`, { refId: plan.id, actorId });
-  postAIMessage(tripId, `${name} shared Plan v${version} · ${plan.title} · ${plan.fairness.group}% fair`, {
+  postAIMessage(tripId, `${name} shared Plan v${version} · ${plan.title}`, {
     label: 'Open plan',
     to: `/trips/${tripId}/plan`,
   });
@@ -1319,24 +1329,6 @@ export function restore(tripId: ID, version: number, actorId: MemberId): PlanVer
   return next;
 }
 
-/** Booking task of a stay or transit item: who books, status and confirmation link. */
-export function updateBooking(tripId: ID, version: number, itemId: ID, patch: BookingPatch): PlanVersion {
-  const plan = store.requirePlan(tripId, version);
-  requireOpen(plan);
-  const item = plan.days.flatMap((day) => day.items).find((candidate) => candidate.id === itemId);
-  if (!item) throw notFound('That item is not in this plan.', 'item_not_found');
-  if (item.kind !== 'stay' && item.kind !== 'transit') throw conflictError('Only stays and transport have a booking task.', 'not_bookable');
-  const booking = { ...(item.booking ?? { status: 'todo' as const }) };
-  if (patch.status) booking.status = patch.status;
-  if (patch.assigneeId === null) delete booking.assigneeId;
-  else if (patch.assigneeId !== undefined) booking.assigneeId = patch.assigneeId;
-  if (patch.confirmationUrl === null || patch.confirmationUrl === '') delete booking.confirmationUrl;
-  else if (patch.confirmationUrl !== undefined) booking.confirmationUrl = patch.confirmationUrl;
-  item.booking = booking;
-  store.markDirty();
-  return plan;
-}
-
 // =====================================================================
 // Comparing versions
 // =====================================================================
@@ -1361,11 +1353,6 @@ export function diffPlans(before: PlanVersion, after: PlanVersion): PlanDiff {
     }
     return { date, ...(b ? { before: b } : {}), ...(a ? { after: a } : {}), change };
   });
-
-  const perMember: Record<MemberId, number> = {};
-  for (const id of new Set([...Object.keys(before.fairness.perMember), ...Object.keys(after.fairness.perMember)])) {
-    perMember[id] = (after.fairness.perMember[id]?.score ?? 0) - (before.fairness.perMember[id]?.score ?? 0);
-  }
 
   // Plain-language notes for what disappeared or appeared.
   const afterTitles = new Set(after.days.flatMap((day) => day.items.map((item) => fold(item.title))));
@@ -1392,7 +1379,6 @@ export function diffPlans(before: PlanVersion, after: PlanVersion): PlanDiff {
     from: before.version,
     to: after.version,
     days,
-    fairnessDelta: { group: after.fairness.group - before.fairness.group, perMember },
     notes,
   };
 }

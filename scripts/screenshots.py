@@ -204,16 +204,12 @@ class Camera:
         expect(page.get_by_role("button", name="Draft plan v1")).to_be_visible()
         self.shot("17-plan-empty-all-sorted")
         page.get_by_role("button", name="Draft plan v1").click()
-        expect(page.get_by_role("img", name=re.compile("group fairness"))).to_be_visible()
+        expect(page.get_by_role("heading", name="What each person gets & gives up")).to_be_visible()
         page = self.open("/trips/japan/plan")
-        self.shot("18-plan-v1-fairness")
+        self.shot("18-plan-v1-tradeoffs")
         self.scroll_main_to(page.get_by_role("heading", name=re.compile(r"^Plan v1 ·")), offset=0)
         self.shot("19-plan-v1-itinerary")
         self.scroll_main_top()
-        page.get_by_role("button", name="How is this calculated?").click()
-        expect(page.get_by_role("dialog")).to_be_visible()
-        self.shot("20-fairness-explanation-sheet")
-        self.close_sheet()
         page.get_by_role("button", name="Share v1 with the group").click()
         expect(page.get_by_text("Ready to approve?")).to_be_visible()
 
@@ -236,14 +232,6 @@ class Camera:
 
         page = self.open("/trips/japan/plan")
         self.shot("24-final-plan")
-        page.get_by_role("button", name=re.compile(r"Jun 17, Kyoto")).click()
-        task = page.get_by_role("group", name=re.compile(r"^Book .*ryokan", re.I)).first
-        task.get_by_label("Who books?").select_option(label="Sarah")
-        expect(task.get_by_label("Who books?")).to_have_value("sarah")
-        page = self.open("/trips/japan/plan")
-        page.get_by_role("button", name=re.compile(r"Jun 17, Kyoto")).click()
-        self.scroll_main_to(page.get_by_text("Mid-range ryokan, Kyoto", exact=True), offset=40)
-        self.shot("25-final-plan-booking-task")
 
     def poll(self) -> None:
         page = self.open("/trips/iberia/decide/polls/p-where")
@@ -265,25 +253,10 @@ class Camera:
         self.shot("29-decide-private-limit-as-mia", mia)
         mia.context.close()
 
-    def import_flow(self) -> None:
+    def new_trip(self) -> None:
         page = self.open("/trips/new")
         expect(page.get_by_role("heading", name="New trip")).to_be_visible()
         self.shot("30-new-trip")
-        page.get_by_text("Import WhatsApp chat (.txt)").click()
-        page.get_by_role("button", name="Use sample export").click()
-        found = page.get_by_role("heading", name=re.compile(r"We found \d+ messages"))
-        expect(found).to_be_visible()
-        self.scroll_main_to(found, offset=24)
-        self.shot("31-import-preview")
-        # Starts at the suggested dates card, so no card is cut off under the header.
-        self.scroll_main_to(page.get_by_text("Suggested from chat").first, offset=24)
-        self.shot("32-import-name-matching")
-        page.get_by_role("button", name="Import & organize").click()
-        expect(page.get_by_role("heading", name=re.compile(r"is ready$"))).to_be_visible(timeout=20000)
-        self.shot("33-import-result")
-        page.get_by_role("link", name="See ideas").click()
-        expect(page.locator("article").first).to_be_visible()
-        self.shot("34-imported-ideas")
 
     def profile(self) -> None:
         page = self.open("/profile")
@@ -307,7 +280,7 @@ class Camera:
         print(f"Capturing {self.base} into {self.out}", flush=True)
         failures = 0
         for section in (self.onboarding, self.trips, self.chat, self.ideas, self.decide, self.plan, self.poll,
-                        self.privacy, self.import_flow, self.profile, self.lisbon):
+                        self.privacy, self.new_trip, self.profile, self.lisbon):
             try:
                 section()
             except Exception as error:  # noqa: BLE001 - report and continue with the next screen

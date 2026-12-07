@@ -19,7 +19,7 @@ export interface Profile {
   memberId: MemberId; homeAirport?: string;
   stayStyles: string[]; pace: Pace; interests: string[]; diet: 'none' | 'vegetarian' | 'vegan' | 'halal' | 'kosher' | 'other';
   typicalBudget?: Money; learnedFromTrips: number; useInEveryTrip: boolean;
-  permissions: { chat: boolean; calendar: boolean; bookingMaps: boolean; aiProcessing: boolean };
+  permissions: { chat: boolean; aiProcessing: boolean };
 }
 
 export type Stage = 'gathering' | 'sorting' | 'planning' | 'voting' | 'agreed';
@@ -27,7 +27,7 @@ export interface Trip {
   id: ID; name: string; destinations: string[]; destinationUndecided: boolean;
   dateWindow: { from: string; to: string };   // ISO dates (yyyy-mm-dd)
   currency: Currency; memberIds: MemberId[]; createdBy: MemberId; createdAt: string;
-  stage: Stage; lastActivityAt: string; source: 'app' | 'whatsapp-import' | 'paste';
+  stage: Stage; lastActivityAt: string; source: 'app';
 }
 
 export interface LinkPreview { url: string; site: string; title: string; priceText?: string; caption?: string }
@@ -37,7 +37,7 @@ export interface Message {
   id: ID; tripId: ID; authorId: MemberId | 'fairvoyage' | 'system';
   text: string; at: string; kind: 'text' | 'system' | 'ai';
   link?: LinkPreview; attachments?: Attachment[]; action?: MessageAction;
-  source?: 'app' | 'import' | 'demo';
+  source?: 'app' | 'demo';
   chips?: { kind: 'wish' | 'idea' | 'plan'; refId: ID; label: string }[];   // filled by organizer ('plan': a change request that drafted that plan version)
   /** Additive: what the organizer did with this message. Missing on seeded, system and AI messages. */
   organizer?: 'reading' | 'done' | 'ai-off' | 'failed';
@@ -45,7 +45,7 @@ export interface Message {
 
 export type Certainty = 'extracted' | 'estimated' | 'notFound' | 'verified';
 export interface Detail<T> { value?: T; status: Certainty; sourceQuote?: string; verifiedBy?: MemberId }
-export interface SourceRef { kind: 'chat' | 'profile' | 'manual' | 'import' | 'wish' | 'template'; messageId?: ID; quote?: string; url?: string; engine?: 'rule' | 'ai' }
+export interface SourceRef { kind: 'chat' | 'profile' | 'manual' | 'wish' | 'template'; messageId?: ID; quote?: string; url?: string; engine?: 'rule' | 'ai' }
 
 export type WishType = 'budget' | 'dates' | 'pace' | 'diet' | 'mustDo' | 'avoid' | 'stayStyle' | 'destination' | 'other';
 export interface Wish {
@@ -97,7 +97,7 @@ export type PlanItemKind = 'transit' | 'stay' | 'food' | 'sight' | 'activity' | 
 export interface PlanItem {
   id: ID; time?: string; kind: PlanItemKind; title: string; sub?: string; links: ExternalLink[];
   ideaId?: ID; solvedBy?: ID[]; participants?: MemberId[]; note?: string;
-  price?: Detail<Money>; booking?: { assigneeId?: MemberId; status: 'todo' | 'booked'; confirmationUrl?: string };
+  price?: Detail<Money>;
   source: 'idea' | 'template' | 'resolution';
   /** Additive: where the item is when that is not the day's city (a day trip, e.g. "Nara"). */
   city?: string;
@@ -105,8 +105,8 @@ export interface PlanItem {
   pickedFor?: { memberId: MemberId; interest: string };
 }
 export interface PlanDay { date: string; city: string; title: string; locked: boolean; items: PlanItem[]; change?: 'Eased' | 'Moved' | 'Added' | 'Dropped' }
-export interface MemberFairness { score: number; gets: string[]; givesUp: { label: string; reason: string }[]; wishResults: { wishId: ID; result: 'met' | 'partly' | 'unmet' }[] }
-export interface Fairness { group: number; lowest: { memberId: MemberId; score: number }; perMember: Record<MemberId, MemberFairness>; method: string; breaksHardLimit: { memberId: MemberId; wishId: ID; /** Set when the affected member tapped "I accept this" for this version (additive). */ acceptedAt?: string }[] }
+export interface MemberFairness { gets: string[]; givesUp: { label: string; reason: string }[]; wishResults: { wishId: ID; result: 'met' | 'partly' | 'unmet' }[] }
+export interface Fairness { perMember: Record<MemberId, MemberFairness>; breaksHardLimit: { memberId: MemberId; wishId: ID; /** Set when the affected member tapped "I accept this" for this version (additive). */ acceptedAt?: string }[] }
 export type ApprovalResponse = 'approved' | 'canLiveWith' | 'changeRequested' | 'pending';
 export interface PlanVersion {
   id: ID; tripId: ID; version: number; title: string; summary: string; days: PlanDay[]; fairness: Fairness;
@@ -114,9 +114,9 @@ export interface PlanVersion {
   changeRequest?: { by: MemberId; text: string; messageId?: ID }; approvals: Record<MemberId, ApprovalResponse>;
   createdBy: MemberId | 'fairvoyage'; createdAt: string;
 }
-export interface PlanDiff { from: number; to: number; days: { date: string; before?: PlanDay; after?: PlanDay; change: 'Eased' | 'Moved' | 'Added' | 'Dropped' | 'Same' }[]; fairnessDelta: { group: number; perMember: Record<MemberId, number> }; notes: string[] }
+export interface PlanDiff { from: number; to: number; days: { date: string; before?: PlanDay; after?: PlanDay; change: 'Eased' | 'Moved' | 'Added' | 'Dropped' | 'Same' }[]; notes: string[] }
 
-export interface ActivityEvent { id: ID; tripId: ID; at: string; type: 'message' | 'idea' | 'wish' | 'conflict' | 'poll' | 'plan' | 'import'; refId?: ID; text: string; actorId?: MemberId | 'fairvoyage' }
+export interface ActivityEvent { id: ID; tripId: ID; at: string; type: 'message' | 'idea' | 'wish' | 'conflict' | 'poll' | 'plan'; refId?: ID; text: string; actorId?: MemberId | 'fairvoyage' }
 export interface Digest { since?: string; newMessages: number; firstNewMessageId?: ID; newIdeas: number; wishesToConfirm: number; newConflicts: number; planEvents: number; items: { label: string; to: string }[] }
 
 export interface TripSummary { trip: Trip; members: Member[]; lastMessage?: Message; unread: number; chips: { label: string; tone: 'primary' | 'green' | 'amber' | 'neutral' }[] }
@@ -145,7 +145,6 @@ export type PollOption = Poll['options'][number];
 export type PlanStatus = PlanVersion['status'];
 export type DayChange = NonNullable<PlanDay['change']>;
 export type DiffChange = PlanDiff['days'][number]['change'];
-export type BookingTask = NonNullable<PlanItem['booking']>;
 export type SummaryChip = TripSummary['chips'][number];
 export type DigestItem = Digest['items'][number];
 export type DateWindow = Trip['dateWindow'];
@@ -162,59 +161,7 @@ export interface CreateTripInput {
   destinationUndecided?: boolean;
   dateWindow?: DateWindow;
   memberNames: string[];
-  start: 'blank';
-}
-
-/** POST /api/trips/import/parse */
-export interface ImportParseInput {
-  text?: string; sample?: boolean;
-  /** IANA time zone of the phone that exported the chat (export times have no zone). Default UTC. */
-  timeZone?: string;
-}
-export interface ImportPreviewLine { author: string; at: string; text: string }
-export interface ImportParseResult {
-  authors: string[]; messageCount: number; preview: ImportPreviewLine[];
-  /** Which layout was recognized; 'plain' means "Name: text" lines without times. */
-  format?: 'ios' | 'android' | 'copied' | 'plain';
-  /** The WhatsApp group name, when the export names it ("created group …"). */
-  groupName?: string;
-  messagesByAuthor?: Record<string, number>;
-  /** Photos, videos and files that were not in the export (they become "couldn't read" cards). */
-  mediaCount?: number;
-  /** WhatsApp's own lines ("… added you", "Messages and calls are end-to-end encrypted") that were left out. */
-  systemLines?: number;
-  firstAt?: string;
-  lastAt?: string;
-  /** The date range mentioned most often in the chat, offered (not applied) as the trip dates. */
-  suggestedDates?: ImportDateSuggestion;
-  /** A first guess for `ImportInput.mapping`: export names that match a member's name map to that member. */
-  suggestedMapping?: ImportMapping;
-}
-export interface ImportDateSuggestion { from: string; to: string; mentions: number; author: string; quote: string }
-
-/** POST /api/trips/import. Each export name maps to an existing member id, a new member, or null (leave their messages out). */
-export type ImportMapping = Record<string, MemberId | { newName: string } | null>;
-export interface ImportInput {
-  name: string;
-  destinations: string[];
-  /** As in CreateTripInput: with two or more destinations, the group gets a blind destination vote. */
-  destinationUndecided?: boolean;
-  dateWindow?: DateWindow;
-  text?: string;
-  sample?: boolean;
-  mapping: ImportMapping;
-  /** 'paste' when the messages were pasted instead of uploaded as a file. */
-  source?: 'whatsapp-import' | 'paste';
-  /** See ImportParseInput.timeZone. */
-  timeZone?: string;
-}
-export interface ImportResult {
-  trip: Trip;
-  organized: {
-    ideas: number; wishes: number; conflicts: number;
-    /** Messages stored in the new trip, and how many of them carried media that could not be read. */
-    messages?: number; unreadable?: number;
-  };
+  start?: 'blank';
 }
 
 /** POST /api/trips/:id/messages */
@@ -234,9 +181,6 @@ export interface IdeaPatch {
 
 /** POST /api/trips/:id/polls */
 export interface CreatePollInput { question: string; options: (string | { label: string; description?: string })[]; blind?: boolean; topic?: Poll['topic'] }
-
-/** PATCH /api/trips/:id/plans/:v/items/:itemId/booking */
-export interface BookingPatch { assigneeId?: MemberId | null; status?: BookingTask['status']; confirmationUrl?: string | null }
 
 /** PATCH /api/profile */
 export type ProfilePatch = Partial<Omit<Profile, 'memberId' | 'learnedFromTrips' | 'permissions' | 'typicalBudget'>> & {

@@ -1,4 +1,5 @@
-// See SPEC 7.4. Explainable fairness of a plan version.
+// Qualitative trade-off breakdown of a plan version: what each person gets and gives up,
+// plus any broken hard limits. No numeric percentage score is exposed.
 import {
   daysBetween,
   formatAmount,
@@ -20,11 +21,9 @@ import {
 } from '@fairvoyage/shared';
 import type { TripState } from '../store';
 
-// Each confirmed wish is checked against the plan and counts met (1), partly met (½)
-// or unmet (0), weighted hard 2 and soft 1. A member's score is the weighted share;
-// the group score is the mean of the member scores. When FairVoyage fills a free slot
-// for someone's profile interest ("picked for you"), that item counts like a met
-// nice-to-have for them, so the least served members are lifted first.
+// Each confirmed wish is checked against the plan as met, partly met or unmet,
+// producing plain-language "gets" and "gives up" lists per member and flagging
+// any unmet hard limits.
 
 export type WishResult = MemberFairness['wishResults'][number]['result'];
 export interface WishEvaluation {
@@ -32,18 +31,6 @@ export interface WishEvaluation {
   /** Why the wish is only partly met or not met (empty when met). */
   reason: string;
 }
-
-const VALUE: Record<WishResult, number> = { met: 1, partly: 0.5, unmet: 0 };
-const WEIGHT = { hard: 2, soft: 1 } as const;
-/** A FairVoyage pick for someone's interest weighs like a nice-to-have. */
-const PICK_WEIGHT = 1;
-
-export const FAIRNESS_METHOD_TEXT =
-  "We check each person's confirmed wishes against the plan. A wish that is met counts fully, a partly met wish counts half and an unmet wish counts nothing. " +
-  'Hard limits weigh twice as much as nice-to-haves. ' +
-  'When a day has room, FairVoyage adds a sight for whoever gets least from the plan so far, based on the interests in their profile; that pick counts like a met nice-to-have. ' +
-  "Your score is the weighted share of all this. The group score is the average of everyone's scores, and we always show the lowest score too, so nobody is left behind. " +
-  'A hard limit that is not met is never hidden: the plan can only be approved once that person says they accept it.';
 
 /** Items that count towards a "max plans per day" limit (food, transit, stays and free time do not). */
 export const PLAN_KINDS: ReadonlySet<PlanItem['kind']> = new Set(['sight', 'activity']);
@@ -347,51 +334,35 @@ export function picksFor(days: readonly PlanDay[], memberId: MemberId): PlanItem
 export const countedWishes = (state: Pick<TripState, 'wishes'>, memberId: MemberId): Wish[] =>
   state.wishes.filter((wish) => wish.memberId === memberId && wish.status === 'confirmed');
 
-function scoreMember(memberId: MemberId, days: readonly PlanDay[], state: Pick<TripState, 'wishes' | 'ideas' | 'trip'>): {
+function evaluateMember(memberId: MemberId, days: readonly PlanDay[], state: Pick<TripState, 'wishes' | 'ideas' | 'trip'>): {
   member: MemberFairness;
   breaks: { memberId: MemberId; wishId: ID }[];
 } {
-  const member: MemberFairness = { score: 100, gets: [], givesUp: [], wishResults: [] };
+  const member: MemberFairness = { gets: [], givesUp: [], wishResults: [] };
   const breaks: { memberId: MemberId; wishId: ID }[] = [];
-  let weighted = 0;
-  let weights = 0;
   for (const wish of countedWishes(state, memberId)) {
     const { result, reason } = evaluateWish(wish, days, state);
-    weighted += WEIGHT[wish.strength] * VALUE[result];
-    weights += WEIGHT[wish.strength];
     member.wishResults.push({ wishId: wish.id, result });
     if (result === 'met') member.gets.push(wish.label);
     else member.givesUp.push({ label: wish.label, reason });
     if (result === 'unmet' && wish.strength === 'hard') breaks.push({ memberId, wishId: wish.id });
   }
   for (const pick of picksFor(days, memberId)) {
-    weighted += PICK_WEIGHT;
-    weights += PICK_WEIGHT;
     member.gets.push(`${pick.title} (${pick.pickedFor!.interest})`);
   }
-  member.score = weights === 0 ? 100 : Math.round((100 * weighted) / weights);
   return { member, breaks };
 }
 
-/** Explainable fairness (SPEC 7.4) of a plan's days for the trip's members. */
+/** Qualitative per-member trade-off breakdown of a plan's days for the trip's members. */
 export function score(plan: Pick<PlanVersion, 'days'>, state: Pick<TripState, 'wishes' | 'ideas' | 'trip'>): Fairness {
   const perMember: Record<MemberId, MemberFairness> = {};
   const breaksHardLimit: Fairness['breaksHardLimit'] = [];
   for (const memberId of state.trip.memberIds) {
-    const { member, breaks } = scoreMember(memberId, plan.days, state);
+    const { member, breaks } = evaluateMember(memberId, plan.days, state);
     perMember[memberId] = member;
     breaksHardLimit.push(...breaks);
   }
-  const scores = state.trip.memberIds.map((id) => perMember[id]!.score);
-  const group = scores.length === 0 ? 100 : Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length);
-  // Ties go to whoever comes first in the member list, so the callout is stable.
-  const firstId = state.trip.memberIds[0] ?? state.trip.createdBy;
-  let lowest = { memberId: firstId, score: perMember[firstId]?.score ?? 100 };
-  for (const memberId of state.trip.memberIds) {
-    const value = perMember[memberId]!.score;
-    if (value < lowest.score) lowest = { memberId, score: value };
-  }
-  return { group, lowest, perMember, method: FAIRNESS_METHOD_TEXT, breaksHardLimit };
+  return { perMember, breaksHardLimit };
 }
 
 /** Days in the trip window (used when a plan has no days yet). */

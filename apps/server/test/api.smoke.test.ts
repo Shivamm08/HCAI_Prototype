@@ -1,4 +1,4 @@
-import type { Conflict, ImportResult, Message, PlanDiff, PlanVersion, PollView, SyncResult, TripBundle, TripSummary } from '@fairvoyage/shared';
+import type { Conflict, Message, PlanDiff, PlanVersion, PollView, SyncResult, TripBundle, TripSummary } from '@fairvoyage/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { organizerIdle, startTestServer, type TestServer } from './helpers';
 
@@ -125,7 +125,7 @@ describe('Japan: decide, plan, change, approve', () => {
     expect(draft.body.days.map((day) => day.date)).toEqual(['2027-06-14', '2027-06-15', '2027-06-16', '2027-06-17', '2027-06-18', '2027-06-19']);
     expect(draft.body.days.map((day) => day.city)).toEqual(['Tokyo', 'Tokyo', 'Tokyo', 'Kyoto', 'Kyoto', 'Kyoto']);
     expect(draft.body.days[4]!.title).toBe('Nara + Fushimi Inari');
-    expect(draft.body.fairness.group).toBeGreaterThanOrEqual(70);
+    expect(draft.body.fairness.perMember.alex!.gets).toContain('$150/night max');
 
     const shared = await server.request<PlanVersion>('POST', '/api/trips/japan/plans/1/share');
     expect(shared.body.status).toBe('voting');
@@ -153,18 +153,9 @@ describe('Japan: decide, plan, change, approve', () => {
     expect(approved.body.status).toBe('approved');
     expect((await bundle('japan')).trip.stage).toBe('agreed');
 
-    const stay = approved.body.days.flatMap((day) => day.items).find((item) => item.kind === 'stay')!;
-    const booked = await server.request<PlanVersion>('PATCH', `/api/trips/japan/plans/2/items/${stay.id}/booking`, {
-      body: { assigneeId: 'sarah', status: 'booked' },
-    });
-    expect(booked.body.days.flatMap((day) => day.items).find((item) => item.id === stay.id)?.booking).toMatchObject({ assigneeId: 'sarah', status: 'booked' });
-
-    const ics = await fetch(`${server.url}/api/trips/japan/plans/2/ics`);
-    expect(ics.headers.get('content-type')).toContain('text/calendar');
-    const calendar = await ics.text();
-    expect(calendar.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
-    expect(calendar).toContain('BEGIN:VEVENT');
-    expect(calendar.trimEnd().endsWith('END:VCALENDAR')).toBe(true);
+    // Out-of-scope booking and calendar export endpoints are gone.
+    expect((await server.request('PATCH', '/api/trips/japan/plans/2/items/d1-i1/booking', { body: { status: 'booked' } })).status).toBe(404);
+    expect((await server.request('GET', '/api/trips/japan/plans/2/ics')).status).toBe(404);
   });
 });
 
@@ -269,12 +260,10 @@ describe('the remaining endpoints', () => {
     expect((await bundle('japan')).plans.find((plan) => plan.version === 1)?.status).toBe('superseded');
   });
 
-  it('marks a trip as read and explains a missing sample file', async () => {
+  it('marks a trip as read', async () => {
     const read = await server.request('POST', '/api/trips/japan/read');
     expect(read.body).toEqual({ ok: true });
     expect((await bundle('japan')).digest.newMessages).toBe(0);
-    const sample = await server.request('GET', '/api/samples/whatsapp');
-    expect([200, 404]).toContain(sample.status);
   });
 });
 
@@ -288,30 +277,10 @@ describe('new trips', () => {
     expect(created.body.memberIds).toEqual(['alex', 'sarah', 'lena']);
     const trip = await bundle('ski-weekend');
     expect(trip.messages[0]!.text).toBe('Alex created Ski weekend · Zermatt · Jan 15–17 · 3 members');
-  });
 
-  it('imports a WhatsApp export and organizes it in one go', async () => {
-    const text = [
-      '[14.06.27, 10:12:33] Anna: ‎Messages and calls are end-to-end encrypted.',
-      '[14.06.27, 10:13:01] Anna: Guesthouse for Reykjavik https://www.booking.com/hotel/is/fv-demo-guesthouse.html',
-      '[14.06.27, 10:14:10] Ben: My budget is €140 a night, max',
-      '[14.06.27, 10:15:00] Ben: ‎image omitted',
-      '[14.06.27, 10:16:45] Chris: Can we do the Blue Lagoon?',
-      'Tickets sell out fast',
-    ].join('\n');
-    const parsed = await server.request<{ authors: string[]; messageCount: number }>('POST', '/api/trips/import/parse', { body: { text } });
-    expect(parsed.body).toMatchObject({ authors: ['Anna', 'Ben', 'Chris'], messageCount: 4 });
-
-    const imported = await server.request<ImportResult>('POST', '/api/trips/import', {
-      body: { name: 'Iceland Road Trip', destinations: ['Reykjavik'], text, mapping: { Anna: { newName: 'Anna' }, Ben: { newName: 'Ben' } } },
-    });
-    expect(imported.status).toBe(201);
-    expect(imported.body.trip.source).toBe('whatsapp-import');
-    expect(imported.body.organized.ideas).toBeGreaterThanOrEqual(2);
-    const trip = await bundle(imported.body.trip.id);
-    expect(trip.ideas.some((idea) => !idea.readable)).toBe(true);
-    expect(trip.messages.some((message) => message.text.includes('Tickets sell out fast'))).toBe(true);
-    expect(trip.members.map((member) => member.name)).toEqual(['Alex', 'Anna', 'Ben', 'Chris']);
+    // Removed chat-export import routes return 404.
+    expect((await server.request('POST', '/api/trips/import/parse', { body: { text: 'a: b' } })).status).toBe(404);
+    expect((await server.request('POST', '/api/trips/import', { body: { name: 'X', text: 'a: b' } })).status).toBe(404);
   });
 });
 

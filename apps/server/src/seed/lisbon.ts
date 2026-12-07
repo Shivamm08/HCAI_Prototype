@@ -12,8 +12,8 @@ import {
   templateSource,
 } from './helpers';
 
-// SPEC 6.4, Trip C: "Lisbon in May", a finished example. Plan v1 was shared, Mia asked
-// to move Sintra, FairVoyage drafted v2 and everyone agreed on it (about 88% fair).
+// Demo Trip C: "Lisbon in May", a finished example. Plan v1 was shared, Mia asked
+// to move Sintra, FairVoyage drafted v2 and everyone agreed on it.
 
 const TRIP = 'lisbon';
 
@@ -76,7 +76,7 @@ function messages(): Message[] {
       authorId: 'fairvoyage',
       kind: 'ai',
       at: AT.m05,
-      text: 'Sarah shared Plan v1 · Lisbon long weekend · 82% fair',
+      text: 'Sarah shared Plan v1 · Lisbon long weekend',
       action: { label: 'Open plan', to: '/trips/lisbon/plan/v/1' },
     },
     { ...base, id: 'lisbon-m06', authorId: 'mia', kind: 'text', at: AT.m06, text: 'Friday is a lot for me, can we move Sintra to Sunday?' },
@@ -95,7 +95,7 @@ function messages(): Message[] {
       authorId: 'fairvoyage',
       kind: 'ai',
       at: AT.m08,
-      text: 'Sarah shared Plan v2 · Lisbon long weekend · 88% fair',
+      text: 'Sarah shared Plan v2 · Lisbon long weekend',
       action: { label: 'Open plan', to: '/trips/lisbon/plan/v/2' },
     },
     {
@@ -252,7 +252,7 @@ function day(version: number, index: number, date: string, title: string, items:
   };
 }
 
-const flatStay = (booking: PlanItem['booking']): ItemSeed => ({
+const flatStay = (): ItemSeed => ({
   time: '15:00',
   kind: 'stay',
   title: 'Alfama apartment',
@@ -260,7 +260,6 @@ const flatStay = (booking: PlanItem['booking']): ItemSeed => ({
   ideaId: 'lisbon-i-alfama-flat',
   links: [bookingLink(FLAT_URL)],
   price: extractedDetail(eur(115, 'night'), '€115 / night'),
-  booking,
 });
 
 const belemDay = (version: number): PlanDay =>
@@ -280,8 +279,8 @@ function planV1(): PlanVersion {
     summary: 'Three days in Lisbon with an afternoon in Sintra on the first day.',
     days: [
       day(1, 1, '2027-05-07', 'Arrive · Sintra afternoon', [
-        { time: '12:00', kind: 'transit', title: 'Arrive in Lisbon', sub: 'Metro from the airport to Alfama', links: [mapsLink('Lisbon Airport to Alfama')], booking: { status: 'todo' } },
-        { ...flatStay({ status: 'todo' }), time: '13:30' },
+        { time: '12:00', kind: 'transit', title: 'Arrive in Lisbon', sub: 'Metro from the airport to Alfama', links: [mapsLink('Lisbon Airport to Alfama')] },
+        { ...flatStay(), time: '13:30' },
         { time: '14:30', kind: 'transit', title: 'Train to Sintra', sub: 'From Rossio station', links: [mapsLink('Rossio station Lisbon')] },
         { time: '15:30', kind: 'sight', title: 'Sintra & Pena Palace', ideaId: 'lisbon-i-sintra', links: [mapsLink('Pena Palace Sintra')] },
         { time: '20:30', kind: 'sight', title: 'Alfama viewpoint walk', sub: 'A short walk after dark', ideaId: 'lisbon-i-alfama-walk', links: [mapsLink('Miradouro de Santa Luzia Lisbon')] },
@@ -289,12 +288,11 @@ function planV1(): PlanVersion {
       belemDay(1),
       day(1, 3, '2027-05-09', 'Free morning · fly home', [
         { time: '10:00', kind: 'free', title: 'Free morning in Baixa' },
-        { time: '16:30', kind: 'transit', title: 'Fly home', sub: 'Lisbon airport', booking: { status: 'todo' } },
+        { time: '16:30', kind: 'transit', title: 'Fly home', sub: 'Lisbon airport' },
       ]),
     ],
     fairness: fairness({
       alex: {
-        score: 88,
         gets: ['€120/night max', 'Museums'],
         givesUp: [{ label: 'Boutique stays', reason: 'An apartment in Alfama instead of a boutique hotel' }],
         wishResults: [
@@ -304,7 +302,6 @@ function planV1(): PlanVersion {
         ],
       },
       sarah: {
-        score: 75,
         gets: ['Pastéis de Belém'],
         givesUp: [{ label: 'Boutique stays', reason: 'An apartment in Alfama instead of a boutique hotel' }],
         wishResults: [
@@ -313,7 +310,6 @@ function planV1(): PlanVersion {
         ],
       },
       mia: {
-        score: 83,
         gets: ['Vegetarian'],
         givesUp: [{ label: 'Alfama viewpoint walk', reason: 'Squeezed into a late evening after Sintra' }],
         wishResults: [
@@ -349,9 +345,8 @@ function planV2(): PlanVersion {
             title: 'Arrive in Lisbon',
             sub: 'Metro from the airport to Alfama',
             links: [mapsLink('Lisbon Airport to Alfama')],
-            booking: { assigneeId: 'sarah', status: 'booked' },
           },
-          flatStay({ assigneeId: 'alex', status: 'booked' }),
+          flatStay(),
           {
             time: '18:00',
             kind: 'sight',
@@ -373,14 +368,13 @@ function planV2(): PlanVersion {
         [
           { time: '08:30', kind: 'transit', title: 'Train to Sintra', sub: 'From Rossio station', links: [mapsLink('Rossio station Lisbon')] },
           { time: '10:00', kind: 'sight', title: 'Sintra & Pena Palace', ideaId: 'lisbon-i-sintra', links: [mapsLink('Pena Palace Sintra')] },
-          { time: '16:30', kind: 'transit', title: 'Fly home', sub: 'Lisbon airport', booking: { assigneeId: 'sarah', status: 'booked' } },
+          { time: '16:30', kind: 'transit', title: 'Fly home', sub: 'Lisbon airport' },
         ],
         'Moved',
       ),
     ],
     fairness: fairness({
       alex: {
-        score: 88,
         gets: ['€120/night max', 'Museums'],
         givesUp: [{ label: 'Boutique stays', reason: 'An apartment in Alfama instead of a boutique hotel' }],
         wishResults: [
@@ -390,7 +384,6 @@ function planV2(): PlanVersion {
         ],
       },
       sarah: {
-        score: 75,
         gets: ['Pastéis de Belém'],
         givesUp: [{ label: 'Boutique stays', reason: 'An apartment in Alfama instead of a boutique hotel' }],
         wishResults: [
@@ -399,7 +392,6 @@ function planV2(): PlanVersion {
         ],
       },
       mia: {
-        score: 100,
         gets: ['Vegetarian', 'Alfama viewpoint walk'],
         givesUp: [],
         wishResults: [

@@ -1,17 +1,12 @@
 import type {
   AIInfo,
   ApprovalResponse,
-  BookingPatch,
   Conflict,
   CreatePollInput,
   CreateTripInput,
   DemoAction,
   Idea,
   IdeaPatch,
-  ImportInput,
-  ImportParseInput,
-  ImportParseResult,
-  ImportResult,
   Member,
   Message,
   OkResponse,
@@ -30,7 +25,7 @@ import type {
   WishInput,
   WishPatch,
 } from '@fairvoyage/shared';
-import { apiDelete, apiDownload, apiGet, apiGetText, apiPatch, apiPost } from './client';
+import { apiDelete, apiDownload, apiGet, apiPatch, apiPost } from './client';
 
 // Typed functions for every endpoint of SPEC section 10. Paths are relative to /api.
 
@@ -60,12 +55,9 @@ export const api = {
   /** "Delete my data from this trip": removes the persona's wishes there. */
   deleteTripData: (tripId: string) => apiDelete<OkResponse & { removed: number }>(`/profile/trip-data/${enc(tripId)}`),
 
-  // ---------- Trips and import ----------
+  // ---------- Trips ----------
   trips: () => apiGet<TripSummary[]>(apiPaths.trips),
   createTrip: (input: CreateTripInput) => apiPost<Trip>('/trips', input),
-  parseImport: (input: ImportParseInput) => apiPost<ImportParseResult>('/trips/import/parse', input),
-  importTrip: (input: ImportInput) => apiPost<ImportResult>('/trips/import', input),
-  sampleExport: () => apiGetText('/samples/whatsapp'),
   trip: (tripId: string) => apiGet<TripBundle>(tripPath(tripId)),
   markRead: (tripId: string) => apiPost<OkResponse>(`${tripPath(tripId)}/read`),
 
@@ -106,11 +98,7 @@ export const api = {
   requestChange: (tripId: string, version: number, text: string) => apiPost<PlanVersion>(`${planPath(tripId, version)}/change`, { text }),
   respondToPlan: (tripId: string, version: number, response: ApprovalResponse) => apiPost<PlanVersion>(`${planPath(tripId, version)}/respond`, { response }),
   restorePlan: (tripId: string, version: number) => apiPost<PlanVersion>(`${planPath(tripId, version)}/restore`),
-  updateBooking: (tripId: string, version: number, itemId: string, patch: BookingPatch) =>
-    apiPatch<PlanVersion>(`${planPath(tripId, version)}/items/${enc(itemId)}/booking`, patch),
   comparePlans: (tripId: string, from: number, to: number) => apiGet<PlanDiff>(apiPaths.compare(tripId, from, to)),
-  /** "Export calendar (.ics)": downloads with the persona header. */
-  downloadIcs: (tripId: string, version: number) => apiDownload(`${planPath(tripId, version)}/ics`, `${tripId}-plan-v${version}.ics`),
 
   // ---------- AI, demo and admin ----------
   aiInfo: () => apiGet<AIInfo>(apiPaths.aiInfo),

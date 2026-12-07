@@ -1,5 +1,5 @@
 // Small, decorative previews of the product for the welcome steps (hidden from screen readers).
-import { Check, Download, Sparkles } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 import type { MemberColor } from '@fairvoyage/shared';
 import { Avatar, Chip } from '../../design/components';
 import styles from './WelcomeIllustrations.module.css';
@@ -11,7 +11,7 @@ const PEOPLE: Record<'alex' | 'sarah' | 'ken' | 'mia', { name: string; color: Me
   mia: { name: 'Mia', color: 'sand' },
 };
 
-/** Step 1: the group chat, started here or imported from WhatsApp. */
+/** Step 1: the group chat where ideas, dates and budgets arrive naturally. */
 export function ChatPreview() {
   return (
     <div className={styles.panel}>
@@ -25,9 +25,12 @@ export function ChatPreview() {
       <div className={styles.rowMine}>
         <div className={styles.bubbleMine}>Love it, but my max is $150 a night.</div>
       </div>
-      <div className={styles.importPill}>
-        <Download aria-hidden />
-        Import a WhatsApp chat
+      <div className={styles.row}>
+        <Avatar member={PEOPLE.mia} size={32} decorative />
+        <div className={styles.bubble}>
+          <span className={styles.author}>Mia</span>
+          Vegetarian here, and I&apos;d love a day in Nara!
+        </div>
       </div>
     </div>
   );

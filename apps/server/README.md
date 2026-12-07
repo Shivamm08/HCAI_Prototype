@@ -3,7 +3,7 @@
 `@fairvoyage/server` holds all trip data and runs the logic of the prototype:
 
 - **Organizer:** it reads every new chat message and turns it into wish chips and idea cards.
-- **Group decisions:** it finds conflicts between wishes, runs blind polls, drafts plans and scores their fairness.
+- **Group decisions:** it finds conflicts between wishes, runs blind polls, drafts plans and summarizes what each member gets and gives up.
 - **Privacy:** it decides what each group member is allowed to see.
 - **Live updates:** it tells every open browser tab when something changed.
 - **Production:** it also serves the built web app, so one Node.js process on one port runs the whole prototype.
@@ -61,13 +61,13 @@ test/             Vitest tests, one file per area
 
 | File | Area |
 |---|---|
-| `trips.ts` | Trips list, one trip, new trips and the WhatsApp import |
+| `trips.ts` | Trips list, one trip, read markers and creating new trips |
 | `messages.ts` | Chat messages, the catch-up digest, read markers and Sync now |
 | `ideas.ts` | Idea cards: add, edit, vote, skip and undo |
 | `wishes.ts` | Wishes: confirm, edit, dismiss, private or shared |
 | `conflicts.ts` | Conflicts and their suggested compromises |
 | `polls.ts` | Blind polls, the reveal and the tie-breaker |
-| `plans.ts` | Plan drafts, versions, change requests, approvals, booking tasks and the calendar export |
+| `plans.ts` | Plan drafts, versions, change requests, approvals and version comparison |
 | `profile.ts` | Profiles and data permissions |
 | `ai.ts` | The current AI mode and its privacy note (`GET /api/ai/info`) |
 | `demo.ts` | Demo actions that let the other members act (for example "Others approve the plan") |
@@ -83,12 +83,10 @@ test/             Vitest tests, one file per area
 | `conflicts.ts` | Finds wishes that clash (for example a budget against an expensive stay) and keeps their suggestions |
 | `polls.ts` | Blind votes, the reveal, and the tie-breaker when a vote is tied |
 | `plan.ts` | Drafts a day-by-day plan and keeps its versions |
-| `fairness.ts` | Each member's fairness score, with what they get and what they give up |
+| `fairness.ts` | Qualitative per-member breakdown of what each person gets and gives up, plus hard-limit checks |
 | `changeRequest.ts` | Turns a request such as "Friday feels rushed" into the next plan version |
 | `digest.ts` | The catch-up card: what happened since you last looked |
 | `activity.ts` | The trip's activity log, which the digest reads, and the messages the app writes into the chat (FairVoyage's AI messages and grey system lines) |
-| `whatsapp.ts` | Reads WhatsApp "Export chat" files (iPhone and Android formats) and pasted messages |
-| `ics.ts` | Calendar export (`.ics`) of a plan version |
 
 ### AI layer (`src/ai`)
 
@@ -123,13 +121,12 @@ test/             Vitest tests, one file per area
 
 ## Tests (`test/`)
 
-`npm test` runs 18 test files. They cover:
+`npm test` runs 16 test files. They cover:
 
 - the guard and the demo rules on every seeded message;
 - the live providers, with stubbed clients;
-- the WhatsApp parser: iPhone, Android, multi-line messages and omitted media;
 - conflict detection, blind polls (no vote leaks before the reveal) and the tie-breaker;
-- wishes, ideas, plan drafting, fairness, change requests and the `.ics` export;
+- wishes, ideas, plan drafting, per-member Gets / Gives up trade-offs and change requests;
 - the digest and profiles;
 - private-wish filtering in the API;
 - an API smoke run.

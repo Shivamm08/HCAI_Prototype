@@ -56,8 +56,6 @@ const patchSchema = z
     permissions: z
       .object({
         chat: z.boolean().optional(),
-        calendar: z.boolean().optional(),
-        bookingMaps: z.boolean().optional(),
         aiProcessing: z.boolean().optional(),
       })
       .strict()

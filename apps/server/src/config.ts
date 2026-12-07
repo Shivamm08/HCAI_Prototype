@@ -15,8 +15,6 @@ export interface AppConfig {
   dataDir?: string;
   /** The built web app; served with an SPA fallback when it exists. */
   webDist: string;
-  /** Folder with sample files such as the WhatsApp export. */
-  samplesDir: string;
   /** Repository root (in Docker: /app). */
   rootDir: string;
 }
@@ -59,7 +57,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     },
     dataDir: dataDir ? path.resolve(dataDir) : undefined,
     webDist: path.resolve(clean(env.WEB_DIST) ?? path.join(ROOT_DIR, 'apps/web/dist')),
-    samplesDir: path.resolve(clean(env.SAMPLES_DIR) ?? path.join(ROOT_DIR, 'samples')),
     rootDir: ROOT_DIR,
   };
 }

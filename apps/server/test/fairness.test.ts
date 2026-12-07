@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Idea, PlanDay, PlanItem, Trip, Wish } from '@fairvoyage/shared';
-import { evaluateWish, FAIRNESS_METHOD_TEXT, longTravelDays, score } from '../src/domain/fairness';
+import { evaluateWish, longTravelDays, score } from '../src/domain/fairness';
 
-// A hand-made two-member trip, so the arithmetic of SPEC 7.4 can be checked line by line.
+// A hand-made two-member trip for checking qualitative Gets / Gives up evaluation and hard limits.
 
 const trip: Trip = {
   id: 't',
@@ -77,17 +77,15 @@ function workedExample(): { days: PlanDay[]; wishes: Wish[] } {
   return { days, wishes };
 }
 
-describe('fairness.score (SPEC 7.4 worked example)', () => {
-  it('weights hard 2 and soft 1, counts partly as half and reports the lowest member', () => {
+describe('fairness.score (qualitative per-member Gets / Gives up)', () => {
+  it('lists what each member gets and gives up without numeric percentage scores', () => {
     const { days, wishes } = workedExample();
     const fairness = score({ days }, { trip, wishes, ideas: [] });
 
-    // Ann: (2 × 1 + 1 × 0.5) / 3 = 83.3 → 83
-    expect(fairness.perMember.ann!.score).toBe(83);
-    // Ben: (2 × 0.5 + 1 × 1) / 3 = 66.7 → 67 (one day has 3 plans: partly met)
-    expect(fairness.perMember.ben!.score).toBe(67);
-    expect(fairness.group).toBe(75);
-    expect(fairness.lowest).toEqual({ memberId: 'ben', score: 67 });
+    expect('group' in fairness).toBe(false);
+    expect('lowest' in fairness).toBe(false);
+    expect('method' in fairness).toBe(false);
+    expect('score' in fairness.perMember.ann!).toBe(false);
 
     expect(fairness.perMember.ann!.gets).toEqual(['$150/night max']);
     expect(fairness.perMember.ann!.givesUp).toEqual([{ label: 'Boutique stays', reason: 'Tokyo hotel and Mid-range ryokan instead' }]);
@@ -95,8 +93,6 @@ describe('fairness.score (SPEC 7.4 worked example)', () => {
     expect(fairness.perMember.ben!.givesUp[0]).toEqual({ label: 'Max 2 plans/day', reason: 'Tuesday has 3 plans' });
     expect(fairness.perMember.ben!.wishResults.map((result) => result.result)).toEqual(['partly', 'met']);
     expect(fairness.breaksHardLimit).toEqual([]);
-    expect(fairness.method).toBe(FAIRNESS_METHOD_TEXT);
-    expect(fairness.method).toMatch(/Hard limits weigh twice/);
   });
 
   it('marks a budget within 10% as partly met and a bigger miss as a broken hard limit', () => {
@@ -110,7 +106,6 @@ describe('fairness.score (SPEC 7.4 worked example)', () => {
     const broke = wishes.map((entry) => (entry.type === 'budget' ? { ...entry, value: { money: { amount: 120, currency: 'USD' as const, per: 'night' as const } } } : entry));
     const unmet = score({ days }, { trip, wishes: broke, ideas: [] });
     expect(unmet.perMember.ann!.wishResults[0]!.result).toBe('unmet');
-    expect(unmet.perMember.ann!.score).toBe(17);
     expect(unmet.breaksHardLimit).toEqual([{ memberId: 'ann', wishId: broke[0]!.id }]);
   });
 
@@ -156,13 +151,11 @@ describe('fairness.score (SPEC 7.4 worked example)', () => {
     expect(evaluateWish(diet, withAlternative, { trip, ideas: [ramen] }).result).toBe('met');
   });
 
-  it('counts a FairVoyage pick for a profile interest like a met nice-to-have', () => {
+  it('includes a FairVoyage pick for a profile interest in Gets', () => {
     const { days, wishes } = workedExample();
     const picked = structuredClone(days);
     picked[0]!.items[1]!.pickedFor = { memberId: 'ben', interest: 'temples' };
     const fairness = score({ days: picked }, { trip, wishes, ideas: [] });
-    // Ben: (2 × 0.5 + 1 + 1) / 4 = 75
-    expect(fairness.perMember.ben!.score).toBe(75);
     expect(fairness.perMember.ben!.gets).toContain('Senso-ji (temples)');
   });
 

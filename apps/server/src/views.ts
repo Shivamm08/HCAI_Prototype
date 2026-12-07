@@ -121,7 +121,7 @@ function summaryChips(state: TripState): TripSummary['chips'] {
   if (plan?.status === 'approved') {
     return [
       { label: 'All agreed', tone: 'green' },
-      { label: `Plan v${plan.version} · ${plan.fairness.group}% fair`, tone: 'green' },
+      { label: `Plan v${plan.version}`, tone: 'green' },
     ];
   }
   const chips: TripSummary['chips'] = [];
@@ -129,7 +129,7 @@ function summaryChips(state: TripState): TripSummary['chips'] {
   if (open > 0) chips.push({ label: `${open} to sort out`, tone: 'amber' });
   if (state.polls.some((poll) => poll.status === 'tied')) chips.push({ label: 'Tie-breaker', tone: 'primary' });
   else if (state.polls.some((poll) => poll.status === 'open')) chips.push({ label: 'Vote open', tone: 'primary' });
-  if (plan?.status === 'voting') chips.push({ label: `Plan v${plan.version} · ${plan.fairness.group}% fair`, tone: 'primary' });
+  if (plan?.status === 'voting') chips.push({ label: `Plan v${plan.version} · Voting`, tone: 'primary' });
   else if (plan?.status === 'draft') chips.push({ label: `Plan v${plan.version} draft`, tone: 'neutral' });
   if (chips.length === 0) chips.push({ label: 'Gathering wishes', tone: 'neutral' });
   return chips;

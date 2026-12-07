@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end smoke test: the twelve acceptance steps of docs/SPEC.md, section 12.
+"""End-to-end smoke test for FairVoyage's core pre-trip flow.
 
 Usage:
     python scripts/e2e_smoke.py [BASE_URL] [OUTPUT_DIR]
@@ -163,7 +163,7 @@ class Walkthrough:
             status = "FAIL"
             detail = " ".join(str(error).split())[:600]
             try:
-                target = self._desktop if self._desktop and number == 12 else self.page
+                target = self._desktop if self._desktop and number == 11 else self.page
                 path = self.out / f"step-{number:02d}-{slugify(title)}-FAILED.png"
                 target.screenshot(path=str(path))
                 self.captured = path.name
@@ -324,22 +324,17 @@ class Walkthrough:
         self.capture(page, self.shot_name(5, "all-sorted"))
 
     def step6_plan(self) -> None:
-        """Plan: Draft v1, fairness about 85-92%, "How is this calculated?", Share v1."""
+        """Plan: Draft v1, qualitative Gets / Gives up per person, Share v1."""
         page = self.page
         page.goto(self.url("/trips/japan/plan", "alex"))
         page.get_by_role("button", name="Draft plan v1").click()
         expect(page.get_by_text("Balanced Split-Stay").first).to_be_visible()
-        ring = page.get_by_role("img", name=re.compile(r"group fairness"))
-        expect(ring).to_be_visible()
-        score = int(re.search(r"(\d+)%", ring.get_attribute("aria-label") or "").group(1))  # type: ignore[union-attr]
-        assert 85 <= score <= 92, f"group fairness {score}% is outside 85-92"
-        self.note(f"v1 'Balanced Split-Stay' at ≈{score}% group fairness")
-        page.get_by_role("button", name="How is this calculated?").click()
-        sheet = page.get_by_role("dialog")
-        expect(sheet).to_be_visible()
-        expect(sheet.get_by_text(re.compile("hard", re.I)).first).to_be_visible()
-        self.capture(page, self.shot_name(6, "fairness-explained"))
-        self.close_sheet(page)
+        expect(page.get_by_role("heading", name="What each person gets & gives up")).to_be_visible()
+        expect(page.get_by_text("Gets:", exact=False).first).to_be_visible()
+        expect(page.get_by_text("Gives up:", exact=False).first).to_be_visible()
+        expect(page.get_by_role("button", name="How is this calculated?")).to_have_count(0)
+        self.note("v1 'Balanced Split-Stay' with qualitative Gets / Gives up breakdown")
+        self.capture(page, self.shot_name(6, "plan-tradeoffs"))
         page.get_by_role("button", name="Share v1 with the group").click()
         expect(page.get_by_text("Ready to approve?")).to_be_visible()
         plan = self.call("GET", "/trips/japan")["plans"][-1]
@@ -361,9 +356,10 @@ class Walkthrough:
         expect(page.get_by_role("heading", name="What changed")).to_be_visible()
         expect(page.get_by_text("Eased").first).to_be_visible()
         expect(page.get_by_text("Moved").first).to_be_visible()
+        expect(page.get_by_text("Better fit for Ken")).to_be_visible()
         diff = self.call("GET", "/trips/japan/plans/compare/1/2")
         changes = {day["date"]: day["change"] for day in diff["days"] if day["change"] != "Same"}
-        self.note(f"diff {changes}, group {diff['fairnessDelta']['group']:+d}")
+        self.note(f"diff {changes}")
         self.capture(page, self.shot_name(7, "diff-v1-v2"))
         page.get_by_role("button", name="Send v2 for a vote").click()
         expect(page.get_by_text("Ready to approve?")).to_be_visible()
@@ -371,35 +367,20 @@ class Walkthrough:
         assert plan["version"] == 2 and plan["status"] == "voting", (plan["version"], plan["status"])
 
     def step8_approve(self) -> None:
-        """Demo action "Others approve the plan", Approve v2 as Alex, assign "Book ryokan" to Sarah, Export .ics."""
+        """Demo action "Others approve the plan", Approve v2 as Alex, verify agreed schedule & version restore."""
         self.demo_action("japan", "Others approve the plan")
         page = self.page
         page.goto(self.url("/trips/japan/plan", "alex"))
         expect(page.get_by_text("3 of 4 approved")).to_be_visible()
         page.get_by_role("button", name="Approve v2").click()
         expect(page.get_by_role("heading", name="Your schedule")).to_be_visible()
+        expect(page.get_by_role("heading", name="What each person gets & gives up")).to_be_visible()
+        expect(page.get_by_role("button", name="Export .ics")).to_have_count(0)
+        expect(page.get_by_label("Who books?")).to_have_count(0)
         bundle = self.call("GET", "/trips/japan")
         assert bundle["trip"]["stage"] == "agreed", bundle["trip"]["stage"]
-        self.note("v2 approved by all 4; stage 'agreed'")
-        page.get_by_role("button", name=re.compile(r"Jun 17, Kyoto")).click()
-        task = page.get_by_role("group", name=re.compile(r"^Book .*ryokan", re.I)).first
-        expect(task).to_be_visible()
-        task.get_by_label("Who books?").select_option(label="Sarah")
-        expect(task.get_by_label("Who books?")).to_have_value("sarah")
-        page.wait_for_timeout(400)
-        plan = next(p for p in self.call("GET", "/trips/japan")["plans"] if p["status"] == "approved")
-        assignees = [item.get("booking", {}).get("assigneeId") for day in plan["days"] for item in day["items"] if item["kind"] == "stay"]
-        assert "sarah" in assignees, assignees
-        self.note("ryokan booking assigned to Sarah")
-        self.capture(page, self.shot_name(8, "final-plan-booking"))
-        with page.expect_download() as download_info:
-            page.get_by_role("button", name="Export .ics").click()
-        download = download_info.value
-        path = self.out / download.suggested_filename
-        download.save_as(str(path))
-        text = path.read_text(encoding="utf-8")
-        assert text.startswith("BEGIN:VCALENDAR") and "BEGIN:VEVENT" in text, "not an iCalendar file"
-        self.note(f"exported {download.suggested_filename} ({text.count('BEGIN:VEVENT')} events)")
+        self.note("v2 approved by all 4; stage 'agreed'; no booking or calendar export UI")
+        self.capture(page, self.shot_name(8, "final-plan"))
 
     def step9_iberia(self) -> None:
         """Iberia: open the vote from the chat, vote Spain, 2-2 tie, 3 compromises, everyone picks,
@@ -432,31 +413,7 @@ class Walkthrough:
         expect(page.get_by_text("Seville → Lisbon").first).to_be_visible()
         self.note("Iberia plan v1 drafted: Seville → Lisbon")
 
-    def step10_import(self) -> None:
-        """New trip -> Import WhatsApp -> sample export -> map names -> import -> Ideas."""
-        page = self.page
-        page.goto(self.url("/trips/new", "alex"))
-        page.get_by_text("Import WhatsApp chat (.txt)").click()
-        page.get_by_role("button", name="Use sample export").click()
-        found = page.get_by_role("heading", name=re.compile(r"We found \d+ messages from 4 people"))
-        expect(found).to_be_visible()
-        self.note(found.inner_text())
-        expect(page.get_by_label("Who is Alex Morgan in FairVoyage?")).to_have_value("member:alex")
-        expect(page.get_by_label("Who is Sarah Kim in FairVoyage?")).to_have_value("member:sarah")
-        expect(page.get_by_label("Who is Marco Rossi in FairVoyage?")).to_have_value("new")
-        page.get_by_role("button", name="Import & organize").click()
-        expect(page.get_by_role("heading", name="Iceland Road Trip is ready")).to_be_visible(timeout=20000)
-        result = page.get_by_text(re.compile(r"^Organized \d+ messages"))
-        self.note(result.inner_text())
-        page.get_by_role("link", name="See ideas").click()
-        expect(page).to_have_url(re.compile(r"/trips/[a-z0-9-]+/ideas"))
-        expect(page.locator("article").filter(has_text="Blue Lagoon").first).to_be_visible()
-        expect(page.locator("article").filter(has_text="Couldn't read").first).to_be_visible()
-        expect(page.get_by_text("Not found").first).to_be_visible()
-        self.note("Ideas show the organized cards, the unreadable photo and a 'Not found' price")
-        self.capture(page, self.shot_name(10, "imported-ideas"))
-
-    def step11_ai_off(self) -> None:
+    def step10_ai_off(self) -> None:
         """Profile -> Data permissions -> AI processing off -> the chat says AI is off."""
         page = self.page
         page.goto(self.url("/profile", "alex"))
@@ -470,11 +427,11 @@ class Walkthrough:
         page.goto(self.url("/trips/japan/chat", "alex"))
         expect(page.get_by_text("AI is off for you").first).to_be_visible()
         self.note("chat shows 'AI is off for you'")
-        self.capture(page, self.shot_name(11, "chat-ai-off"))
+        self.capture(page, self.shot_name(10, "chat-ai-off"))
         # Turn it back on for the rest of the demo.
         self.call("PATCH", "/profile", {"permissions": {"aiProcessing": True}})
 
-    def step12_mia(self) -> None:
+    def step11_mia(self) -> None:
         """Viewing as Mia (demo toolbar): her own suggested chips are confirmable, and Alex's
         private wish shows as "Private limit"."""
         # Alex makes his budget private first (Decide -> Edit your wishes).
@@ -513,7 +470,7 @@ class Walkthrough:
         alex_budget = [w for w in bundle["wishes"] if w["memberId"] == "alex" and w["type"] == "budget"]
         assert alex_budget and alex_budget[0]["label"] == "Private limit" and not alex_budget[0].get("value"), alex_budget
         self.note("Mia sees Alex's budget only as 'Private limit' (no value in her data)")
-        self.capture(desk, self.shot_name(12, "mia-sees-private-limit"))
+        self.capture(desk, self.shot_name(11, "mia-sees-private-limit"))
 
     # ---------- whole run ----------
 
@@ -525,13 +482,12 @@ class Walkthrough:
         self.run(3, "Send a message: new idea and chip", self.step3_send)
         self.run(4, "Ideas: city groups, details, skip, vote, link", self.step4_ideas)
         self.run(5, "Decide: resolve both conflicts with Undo", self.step5_decide)
-        self.run(6, "Plan: draft v1, fairness, share", self.step6_plan, needs=(5,))
+        self.run(6, "Plan: draft v1, Gets / Gives up, share", self.step6_plan, needs=(5,))
         self.run(7, "Change request: v2 and its diff", self.step7_change_request, needs=(6,))
-        self.run(8, "Approval, final plan, booking, .ics", self.step8_approve, needs=(7,))
+        self.run(8, "Approval and agreed schedule", self.step8_approve, needs=(7,))
         self.run(9, "Iberia: blind vote, tie-breaker, decision", self.step9_iberia)
-        self.run(10, "Import a WhatsApp export", self.step10_import)
-        self.run(11, "AI processing off", self.step11_ai_off)
-        self.run(12, "Viewing as Mia: confirmable chips, private limit", self.step12_mia)
+        self.run(10, "AI processing off", self.step10_ai_off)
+        self.run(11, "Viewing as Mia: confirmable chips, private limit", self.step11_mia)
         self.browser.close()
         self.http.dispose()
         return self.report()
@@ -555,7 +511,7 @@ class Walkthrough:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="FairVoyage end-to-end smoke test (SPEC section 12).")
+    parser = argparse.ArgumentParser(description="FairVoyage end-to-end smoke test.")
     parser.add_argument("base_url", nargs="?", default="http://localhost:8080", help="where the app runs")
     parser.add_argument("output_dir", nargs="?", default="e2e-output", help="folder for the screenshots")
     args = parser.parse_args()

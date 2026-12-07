@@ -11,7 +11,6 @@ import type {
   SourceRef,
   Suggestion,
 } from '@fairvoyage/shared';
-import { FAIRNESS_METHOD } from '@fairvoyage/shared';
 
 // Small builders that keep the seed files readable.
 
@@ -65,10 +64,7 @@ export function estimatedCost(money: Money, certainty: Certainty = 'estimated'):
   return { perPerson: money, certainty };
 }
 
-/** Builds a Fairness object from per-member results, using the SPEC 7.4 formula for the group score. */
+/** Builds a qualitative Fairness object from per-member results. */
 export function fairness(perMember: Record<MemberId, MemberFairness>): Fairness {
-  const entries = Object.entries(perMember);
-  const group = Math.round(entries.reduce((sum, [, member]) => sum + member.score, 0) / Math.max(1, entries.length));
-  const [lowestId, lowest] = entries.reduce((low, entry) => (entry[1].score < low[1].score ? entry : low));
-  return { group, lowest: { memberId: lowestId, score: lowest.score }, perMember, method: FAIRNESS_METHOD, breaksHardLimit: [] };
+  return { perMember, breaksHardLimit: [] };
 }

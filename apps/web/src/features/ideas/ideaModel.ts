@@ -109,7 +109,7 @@ export function groupByCategory(ideas: readonly Idea[]): IdeaGroup[] {
 
 const NO_CITY = '\u0000none';
 
-/** Clusters by city, then area (P1: "clusters, don't zig-zag"). Trip destinations come first. */
+/** Clusters by city, then area ("clusters, don't zig-zag"). Trip destinations come first. */
 export function groupByCity(ideas: readonly Idea[], destinations: readonly string[]): IdeaGroup[] {
   const cities = new Map<string, { title: string; ideas: Idea[] }>();
   for (const idea of [...ideas].sort(byCreated)) {

@@ -18,13 +18,13 @@ Start it together with the API with `npm run dev` at the repository root, then o
 |---|---|
 | `/welcome` | Three welcome screens, ending with the consent step |
 | `/trips` | The trips list, with search |
-| `/trips/new` | New trip: start empty, import a WhatsApp export, or paste messages |
-| `/trips/:tripId/chat` | The group chat with chips, the catch-up card and voice input |
+| `/trips/new` | New trip: group name, destinations (or undecided blind vote), dates and members |
+| `/trips/:tripId/chat` | The group chat with chips and the catch-up card |
 | `/trips/:tripId/ideas` | Ideas grouped by category or by city, with certainty badges |
 | `/trips/:tripId/decide` | Everyone's wishes, the votes and the conflicts |
 | `/trips/:tripId/decide/conflicts/:conflictId` | One conflict, with up to three suggestions |
 | `/trips/:tripId/decide/polls/:pollId` | A blind poll, its reveal and the tie-breaker |
-| `/trips/:tripId/plan` | The plan: draft, fairness, approval and final plan |
+| `/trips/:tripId/plan` | The plan: draft, per-person Gets / Gives up, approval and agreed schedule |
 | `/trips/:tripId/plan/v/:version` | One plan version |
 | `/trips/:tripId/plan/compare/:from/:to` | The differences between two versions |
 | `/profile` | Profile with the remembered travel style |
@@ -78,7 +78,7 @@ The look follows the team's FairVoyage design (`docs/reference/fairvoyage-v1-scr
 - **Shapes:** cards have 18–22 px corners, and chips and pills are fully rounded.
 - **Shared components:** `components/` holds:
   - `Button`, `Card`, `Chip`, `Sheet` (bottom sheets), `Tabs`, `Toast` (with Undo) and `TopBar`;
-  - `StatusBadge`, which shows Extracted, Estimated, Not found or Verified, and `FairnessRing`;
+  - `StatusBadge`, which shows Extracted, Estimated, Not found or Verified;
   - `Avatar`, `AvatarStack`, `Field`, `Switch`, `Notice`, `EmptyState`, `Skeleton` and more.
 
   `index.ts` exports them all.
@@ -95,11 +95,11 @@ Accessibility:
 | Folder | Contents |
 |---|---|
 | `onboarding` | The welcome screens |
-| `trips` | Trips list, new trip, the WhatsApp import flow, member matching |
-| `chat` | Chat page, message list, composer with voice input (`useSpeechInput.ts`), catch-up card, chip and source sheets |
+| `trips` | Trips list, new trip form, destination chips, date tiles and member picker |
+| `chat` | Chat page, message list, composer, catch-up card, chip and source sheets |
 | `ideas` | Ideas list and cards, idea sheet with sources and details, add-idea and manual-entry sheets, Sync now |
 | `decide` | Decide page (wishes, votes, conflicts), conflict page with the suggestion carousel, poll page with the tie-breaker |
-| `plan` | Plan page, fairness panel and explanation, itinerary with lockable days, change request, version compare, approvals, final plan with booking tasks and the calendar export |
+| `plan` | Plan page, qualitative Gets / Gives up panel, itinerary with lockable days, change request, version compare, approvals, agreed schedule |
 | `profile` | Profile, data permissions, About AI, deleting a trip's data |
 
 ## Adding a screen
